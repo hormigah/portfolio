@@ -1,14 +1,16 @@
 import { notFound } from "next/navigation";
 import { Stack } from "@/components/career/stack";
 import { Timeline } from "@/components/career/timeline";
+import { AskCv } from "@/components/ask-cv";
 import { Contact } from "@/components/contact";
 import { Hero } from "@/components/hero";
 import { PageTransition } from "@/components/page-transition";
+import { TerminalButton } from "@/components/terminal-button";
 import { profile } from "@/content/profile";
 import { tech, type TechId } from "@/content/tech";
 import { hasLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
-import { buildRows, buildSkills, careerFacts } from "@/lib/career";
+import { buildRows, buildSkills, buildStackEvolution, careerFacts } from "@/lib/career";
 
 const techLabels = Object.fromEntries(
   Object.entries(tech).map(([id, t]) => [id, t.label]),
@@ -36,7 +38,18 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         <section id="stack" aria-labelledby="stack-titulo" className="border-t border-rule bg-surface">
           <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8">
             <SectionHeading id="stack-titulo" title={t.stack.title} intro={t.stack.intro} />
-            <Stack lang={lang} groups={skills} range={range} />
+            <Stack lang={lang} groups={skills} range={range} evolution={buildStackEvolution(lang)} />
+          </div>
+        </section>
+
+        <section id="pregunta" aria-labelledby="pregunta-titulo" className="border-t border-rule">
+          <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8">
+            <p className="mb-4 font-mono text-xs text-muted sm:text-sm">
+              <span aria-hidden className="text-accent">$ </span>
+              {t.ask.command}
+            </p>
+            <SectionHeading id="pregunta-titulo" title={t.ask.title} intro={t.ask.intro} />
+            <AskCv lang={lang} email={profile.email} />
           </div>
         </section>
 
@@ -47,7 +60,10 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         </section>
 
         <footer className="border-t border-rule">
-          <p className="mx-auto max-w-6xl px-5 py-6 font-mono text-xs text-muted sm:px-8">{t.footer}</p>
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-6 sm:px-8">
+            <p className="font-mono text-xs text-muted">{t.footer}</p>
+            <TerminalButton label={t.terminal.footerHint} />
+          </div>
         </footer>
       </PageTransition>
     </main>

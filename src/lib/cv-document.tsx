@@ -11,8 +11,8 @@ Font.registerHyphenationCallback((word) => [word]);
 const LANE: Record<number, string> = {
   1: "#2747e0",
   2: "#d2366b",
-  3: "#c98a06",
-  4: "#0e8c86",
+  3: "#b07a00",
+  4: "#00968a",
   5: "#7a4ce0",
 };
 

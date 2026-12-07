@@ -3,8 +3,11 @@ import { Hanken_Grotesk, Martian_Mono } from "next/font/google";
 import { notFound } from "next/navigation";
 import { ExplorerProvider } from "@/components/career/explorer-context";
 import { SiteHeader } from "@/components/site-header";
+import { Terminal } from "@/components/terminal";
+import { profile } from "@/content/profile";
 import { hasLocale, locales } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
+import { buildTerminalData } from "@/lib/terminal";
 import { themeScript } from "@/lib/theme";
 import "../globals.css";
 
@@ -55,6 +58,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         <ExplorerProvider>
           <SiteHeader lang={lang} />
           {children}
+          <Terminal lang={lang} data={buildTerminalData(lang)} email={profile.email} />
         </ExplorerProvider>
       </body>
     </html>

@@ -20,9 +20,11 @@
   --lane-0: var(--ink);
   --lane-1: #2747e0; /* nivelics */
   --lane-2: #d2366b; /* globant */
-  --lane-3: #c98a06; /* tecno-makers */
-  --lane-4: #0e8c86; /* el-corte-ingles */
+  --lane-3: #b07a00; /* tecno-makers */
+  --lane-4: #00968a; /* el-corte-ingles */
   --lane-5: #7a4ce0; /* tecnocom */
+  /* Paleta de ramas validada (claro y oscuro) con el validador de la skill
+     dataviz: luminosidad, croma, separación con daltonismo y contraste. */
 
   color-scheme: light;
 }
@@ -38,9 +40,9 @@
   --accent-ink: #0f1217;
 
   --lane-1: #7088ff;
-  --lane-2: #ff6b9a;
-  --lane-3: #f2b637;
-  --lane-4: #2cc7be;
+  --lane-2: #ec5d8c;
+  --lane-3: #c38a12;
+  --lane-4: #1aa9a1;
   --lane-5: #a585ff;
 
   color-scheme: dark;
@@ -58,9 +60,9 @@
     --accent: #7088ff;
     --accent-ink: #0f1217;
     --lane-1: #7088ff;
-    --lane-2: #ff6b9a;
-    --lane-3: #f2b637;
-    --lane-4: #2cc7be;
+    --lane-2: #ec5d8c;
+    --lane-3: #c38a12;
+    --lane-4: #1aa9a1;
     --lane-5: #a585ff;
     color-scheme: dark;
   }
@@ -96,10 +98,13 @@ body {
   color: var(--accent-ink);
 }
 
-:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
-  border-radius: 4px;
+/* En la capa base para que las utilidades (p. ej. outline-none) puedan anularla. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
 }
 
 /* Papel milimetrado de puntos (guiño a la ingeniería electrónica). */

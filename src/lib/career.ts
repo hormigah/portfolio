@@ -471,3 +471,64 @@ export function buildCv(lang: Locale) {
     skills: buildSkills(lang),
   };
 }
+
+/* ------------------------------------------------------------------ */
+/* Evolución del stack (gráfico de tramos por tecnología)               */
+/* ------------------------------------------------------------------ */
+
+/** Mes como número continuo: 2020-07 → 2020.5 (inicio del mes). */
+const toYear = (date: YearMonth) => {
+  const { y, m } = parse(date);
+  return y + (m - 1) / 12;
+};
+
+export type EvolutionRow = {
+  id: TechId;
+  label: string;
+  since: number;
+  segments: {
+    roleId: string;
+    company: string;
+    lane: number;
+    role: string;
+    period: string;
+    from: number;
+    to: number;
+  }[];
+};
+
+export function buildStackEvolution(lang: Locale) {
+  const rows = new Map<TechId, EvolutionRow>();
+  // Del más antiguo al más reciente, para que los tramos queden en orden.
+  for (const role of [...roles].reverse()) {
+    const company = companies[role.company];
+    const used = new Set<TechId>([...role.tech, ...role.projects.flatMap((p) => p.tech)]);
+    for (const id of used) {
+      const row = rows.get(id) ?? { id, label: tech[id].label, since: parse(role.start).y, segments: [] };
+      row.segments.push({
+        roleId: role.id,
+        company: company.name,
+        lane: company.lane,
+        role: pick(role.title, lang),
+        period: `${formatMonth(role.start, lang)} — ${formatMonth(role.end, lang)}`,
+        from: toYear(role.start),
+        to: toYear(role.end),
+      });
+      rows.set(id, row);
+    }
+  }
+
+  const sorted = [...rows.values()].sort(
+    (a, b) => a.segments[0].from - b.segments[0].from || b.segments.length - a.segments.length,
+  );
+  const from = Math.floor(Math.min(...sorted.map((r) => r.segments[0].from)));
+  const to = Math.max(...roles.map((r) => toYear(r.end)));
+
+  return {
+    rows: sorted,
+    range: { from, to },
+    companies: Object.values(companies)
+      .sort((a, b) => a.lane - b.lane)
+      .map((c) => ({ name: c.name, lane: c.lane })),
+  };
+}

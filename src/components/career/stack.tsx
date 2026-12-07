@@ -1,20 +1,26 @@
 "use client";
 
+import { useState } from "react";
 import type { Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
-import type { SkillGroup } from "@/lib/career";
+import type { buildStackEvolution, SkillGroup } from "@/lib/career";
 import { useExplorer } from "./explorer-context";
+import { StackEvolution } from "./stack-evolution";
 
 type Props = {
   lang: Locale;
   groups: SkillGroup[];
   /** Eje de la mini línea de tiempo de cada tecnología. */
   range: { from: number; to: number };
+  evolution: ReturnType<typeof buildStackEvolution>;
 };
 
-export function Stack({ lang, groups, range }: Props) {
+type StackView = "evolution" | "list";
+
+export function Stack({ lang, groups, range, evolution }: Props) {
   const t = getDictionary(lang);
   const { tech, toggleTech } = useExplorer();
+  const [view, setView] = useState<StackView>("evolution");
   const span = range.to - range.from;
 
   const select = (id: Parameters<typeof toggleTech>[0]) => {
@@ -26,6 +32,51 @@ export function Stack({ lang, groups, range }: Props) {
   };
 
   return (
+    <div>
+      <div
+        role="group"
+        aria-label={t.stack.viewsLabel}
+        className="mb-10 inline-flex rounded-full border border-rule bg-paper p-1 font-mono text-xs"
+      >
+        {(Object.keys(t.stack.views) as StackView[]).map((id) => (
+          <button
+            key={id}
+            type="button"
+            aria-pressed={view === id}
+            onClick={() => setView(id)}
+            className="rounded-full px-4 py-2 text-muted transition-colors hover:text-ink aria-pressed:bg-ink aria-pressed:text-paper"
+          >
+            {t.stack.views[id]}
+          </button>
+        ))}
+      </div>
+
+      {view === "evolution" ? (
+        <StackEvolution lang={lang} {...evolution} onSelect={select} />
+      ) : (
+        <SkillList lang={lang} groups={groups} span={span} from={range.from} tech={tech} onSelect={select} />
+      )}
+    </div>
+  );
+}
+
+function SkillList({
+  lang,
+  groups,
+  span,
+  from,
+  tech,
+  onSelect,
+}: {
+  lang: Locale;
+  groups: SkillGroup[];
+  span: number;
+  from: number;
+  tech: string | null;
+  onSelect: (id: SkillGroup["items"][number]["id"]) => void;
+}) {
+  const t = getDictionary(lang);
+  return (
     <div className="grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
       {groups.map((group) => (
         <section key={group.id} aria-labelledby={`stack-${group.id}`}>
@@ -34,13 +85,13 @@ export function Stack({ lang, groups, range }: Props) {
           </h3>
           <ul>
             {group.items.map((item) => {
-              const start = ((item.since - range.from) / span) * 100;
+              const start = ((item.since - from) / span) * 100;
               return (
                 <li key={item.id} className="border-b border-rule">
                   <button
                     type="button"
                     aria-pressed={tech === item.id}
-                    onClick={() => select(item.id)}
+                    onClick={() => onSelect(item.id)}
                     title={t.history.filterBy(item.label)}
                     className="group block w-full py-3 text-left"
                   >

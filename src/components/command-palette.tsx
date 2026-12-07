@@ -7,6 +7,7 @@ import { swapLocale } from "@/components/lang-switch";
 import type { TechId } from "@/content/tech";
 import type { Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
+import { openTerminal } from "@/lib/events";
 import { toggleTheme } from "@/lib/theme-client";
 
 type Props = {
@@ -60,6 +61,7 @@ export function CommandPalette({ lang, email, projects, techs }: Props) {
       { id: "home", group: "navigate", label: p.home, run: () => goTo() },
       { id: "history", group: "navigate", label: t.nav.history, keywords: "timeline git", run: () => goTo("historial") },
       { id: "stack", group: "navigate", label: t.nav.stack, keywords: "skills", run: () => goTo("stack") },
+      { id: "ask", group: "navigate", label: t.ask.title, keywords: "ai ia chat claude preguntar ask", run: () => goTo("pregunta") },
       { id: "contact", group: "navigate", label: t.nav.contact, keywords: "email", run: () => goTo("contacto") },
       ...projects.map(
         (project): Command => ({
@@ -79,6 +81,7 @@ export function CommandPalette({ lang, email, projects, techs }: Props) {
           run: () => showTech(tech.id),
         }),
       ),
+      { id: "terminal", group: "actions", label: t.terminal.open, keywords: "terminal shell bash console", run: openTerminal },
       { id: "theme", group: "actions", label: p.theme, keywords: "dark light oscuro claro", run: toggleTheme },
       {
         id: "lang",
@@ -111,7 +114,7 @@ export function CommandPalette({ lang, email, projects, techs }: Props) {
       },
       { id: "email", group: "actions", label: p.writeEmail, keywords: email, run: () => void (location.href = `mailto:${email}`) },
     ],
-    [p, t.nav, projects, techs, lang, other, pathname, email, copied, goTo, showTech, router],
+    [p, t.nav, t.ask.title, t.terminal.open, projects, techs, lang, other, pathname, email, copied, goTo, showTech, router],
   );
 
   const results = useMemo(() => {

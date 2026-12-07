@@ -27,6 +27,6 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Ignora internos de Next y cualquier archivo con extensión (favicon, imágenes…).
-  matcher: ["/((?!_next|.*\\..*).*)"],
+  // Ignora internos de Next, la API y cualquier archivo con extensión (favicon, imágenes…).
+  matcher: ["/((?!_next|api/|.*\\..*).*)"],
 };
