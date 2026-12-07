@@ -1,8 +1,8 @@
-"use client";
+'use client';
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import type { Locale } from "@/i18n/config";
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import type { Locale } from '@/i18n/config';
 
 /** Cambia de idioma conservando la página actual (/es/projects/x → /en/projects/x). */
 export function swapLocale(pathname: string, to: Locale) {

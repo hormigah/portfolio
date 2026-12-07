@@ -1,24 +1,24 @@
-"use client";
+'use client';
 
-import { useRef, useState } from "react";
-import type { Locale } from "@/i18n/config";
-import { getDictionary } from "@/i18n/dictionaries";
-import type { EvolutionRow } from "@/lib/career";
-import { useExplorer } from "./explorer-context";
-import { laneColor } from "./graph";
+import { useRef, useState } from 'react';
+import type { Locale } from '@/i18n/config';
+import { getDictionary } from '@/i18n/dictionaries';
+import type { EvolutionRow } from '@/lib/career';
+import { useExplorer } from './explorer-context';
+import { laneColor } from './graph';
 
 type Props = {
   lang: Locale;
   rows: EvolutionRow[];
   range: { from: number; to: number };
   companies: { name: string; lane: number }[];
-  onSelect: (id: EvolutionRow["id"]) => void;
+  onSelect: (id: EvolutionRow['id']) => void;
 };
 
 type Tip = { row: EvolutionRow; x: number; y: number };
 
 /** Ancho de la columna de etiquetas; el resto es la pista de años. */
-const LABEL_COL = "clamp(5.5rem, 22vw, 8rem)";
+const LABEL_COL = 'clamp(5.5rem, 22vw, 8rem)';
 const TOOLTIP_WIDTH = 256;
 
 /**
@@ -33,7 +33,10 @@ export function StackEvolution({ lang, rows, range, companies, onSelect }: Props
 
   const span = range.to - range.from;
   const pct = (value: number) => ((value - range.from) / span) * 100;
-  const years = Array.from({ length: Math.floor(range.to) - range.from + 1 }, (_, i) => range.from + i);
+  const years = Array.from(
+    { length: Math.floor(range.to) - range.from + 1 },
+    (_, i) => range.from + i
+  );
 
   const show = (row: EvolutionRow, element: HTMLElement, clientX?: number) => {
     const wrap = wrapRef.current;
@@ -55,7 +58,11 @@ export function StackEvolution({ lang, rows, range, companies, onSelect }: Props
       <ul aria-label={t.legendLabel} className="mb-6 flex flex-wrap gap-x-5 gap-y-2 text-sm">
         {companies.map((c) => (
           <li key={c.lane} className="flex items-center gap-2">
-            <span aria-hidden className="h-2.5 w-4 rounded-[3px]" style={{ background: laneColor(c.lane) }} />
+            <span
+              aria-hidden
+              className="h-2.5 w-4 rounded-[3px]"
+              style={{ background: laneColor(c.lane) }}
+            />
             {c.name}
           </li>
         ))}
@@ -69,7 +76,7 @@ export function StackEvolution({ lang, rows, range, companies, onSelect }: Props
             {years.map((year) => (
               <span
                 key={year}
-                className={`absolute -translate-x-1/2 ${year % 2 ? "hidden sm:block" : ""}`}
+                className={`absolute -translate-x-1/2 ${year % 2 ? 'hidden sm:block' : ''}`}
                 style={{ left: `${pct(year)}%` }}
               >
                 {year}
@@ -80,11 +87,19 @@ export function StackEvolution({ lang, rows, range, companies, onSelect }: Props
 
         <div className="relative">
           {/* Líneas de guía: una por año, finas y recesivas. */}
-          <div aria-hidden className="pointer-events-none absolute inset-0 grid" style={{ gridTemplateColumns: `${LABEL_COL} 1fr` }}>
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 grid"
+            style={{ gridTemplateColumns: `${LABEL_COL} 1fr` }}
+          >
             <span />
             <div className="relative">
               {years.map((year) => (
-                <span key={year} className="absolute inset-y-0 w-px bg-rule" style={{ left: `${pct(year)}%` }} />
+                <span
+                  key={year}
+                  className="absolute inset-y-0 w-px bg-rule"
+                  style={{ left: `${pct(year)}%` }}
+                />
               ))}
             </div>
           </div>
@@ -95,7 +110,7 @@ export function StackEvolution({ lang, rows, range, companies, onSelect }: Props
                 <button
                   type="button"
                   aria-pressed={tech === row.id}
-                  aria-label={`${row.label}: ${row.segments.map((s) => `${s.company}, ${s.period}`).join("; ")}`}
+                  aria-label={`${row.label}: ${row.segments.map((s) => `${s.company}, ${s.period}`).join('; ')}`}
                   onClick={() => onSelect(row.id)}
                   onPointerMove={(event) => show(row, event.currentTarget, event.clientX)}
                   onFocus={(event) => show(row, event.currentTarget)}
@@ -137,9 +152,15 @@ export function StackEvolution({ lang, rows, range, companies, onSelect }: Props
             <ul className="space-y-1.5">
               {tip.row.segments.map((s) => (
                 <li key={s.roleId} className="flex gap-2.5">
-                  <span aria-hidden className="mt-[0.55em] h-0.5 w-3 shrink-0 rounded-full" style={{ background: laneColor(s.lane) }} />
+                  <span
+                    aria-hidden
+                    className="mt-[0.55em] h-0.5 w-3 shrink-0 rounded-full"
+                    style={{ background: laneColor(s.lane) }}
+                  />
                   <span>
-                    <span className="block font-mono text-xs font-semibold text-ink">{s.period}</span>
+                    <span className="block font-mono text-xs font-semibold text-ink">
+                      {s.period}
+                    </span>
                     <span className="block text-xs text-muted">
                       {s.company} · {s.role}
                     </span>
@@ -152,7 +173,9 @@ export function StackEvolution({ lang, rows, range, companies, onSelect }: Props
       </div>
 
       <details className="mt-8 text-sm">
-        <summary className="cursor-pointer font-mono text-xs text-muted hover:text-ink">{t.tableToggle}</summary>
+        <summary className="cursor-pointer font-mono text-xs text-muted hover:text-ink">
+          {t.tableToggle}
+        </summary>
         <div className="mt-4 overflow-x-auto">
           <table className="w-full min-w-[36rem] text-left">
             <thead className="font-mono text-[0.68rem] tracking-wide text-muted uppercase">
@@ -167,12 +190,12 @@ export function StackEvolution({ lang, rows, range, companies, onSelect }: Props
               {rows.flatMap((row) =>
                 row.segments.map((s, i) => (
                   <tr key={`${row.id}-${s.roleId}`} className="border-b border-rule">
-                    <td className="py-1.5 pr-4 font-semibold">{i === 0 ? row.label : ""}</td>
+                    <td className="py-1.5 pr-4 font-semibold">{i === 0 ? row.label : ''}</td>
                     <td className="py-1.5 pr-4">{s.company}</td>
                     <td className="py-1.5 pr-4 text-muted">{s.role}</td>
                     <td className="py-1.5 font-mono text-xs tabular-nums">{s.period}</td>
                   </tr>
-                )),
+                ))
               )}
             </tbody>
           </table>

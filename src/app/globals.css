@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
@@ -29,7 +29,7 @@
   color-scheme: light;
 }
 
-[data-theme="dark"] {
+[data-theme='dark'] {
   --paper: #0f1217;
   --surface: #161a21;
   --ink: #e7eaf0;
@@ -90,7 +90,9 @@ body {
   color: var(--ink);
   font-family: var(--font-body), ui-sans-serif, system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
-  transition: background-color 200ms ease, color 200ms ease;
+  transition:
+    background-color 200ms ease,
+    color 200ms ease;
 }
 
 ::selection {
@@ -152,11 +154,11 @@ body {
   transform-origin: center;
 }
 
-.ant[data-moving="true"] .ant-legs-a {
+.ant[data-moving='true'] .ant-legs-a {
   animation: legs 220ms ease-in-out infinite;
 }
 
-.ant[data-moving="true"] .ant-legs-b {
+.ant[data-moving='true'] .ant-legs-b {
   animation: legs 220ms ease-in-out infinite reverse;
 }
 
@@ -249,8 +251,8 @@ body {
   }
 
   .ant-trail > .ant-walker,
-  .ant[data-moving="true"] .ant-legs-a,
-  .ant[data-moving="true"] .ant-legs-b {
+  .ant[data-moving='true'] .ant-legs-a,
+  .ant[data-moving='true'] .ant-legs-b {
     animation: none;
   }
 

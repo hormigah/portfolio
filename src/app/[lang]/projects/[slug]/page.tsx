@@ -1,21 +1,23 @@
-import type { Metadata } from "next";
-import Link from "next/link";
-import { notFound } from "next/navigation";
-import { laneColor } from "@/components/career/graph";
-import { ProjectName } from "@/components/career/project-name";
-import { Architecture } from "@/components/case-study/architecture";
-import { CaseTechTags } from "@/components/case-study/case-tech-tags";
-import { PageTransition } from "@/components/page-transition";
-import { tech } from "@/content/tech";
-import { hasLocale, locales, type Locale } from "@/i18n/config";
-import { getDictionary } from "@/i18n/dictionaries";
-import { buildCaseStudy, projectIndex } from "@/lib/career";
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { laneColor } from '@/components/career/graph';
+import { ProjectName } from '@/components/career/project-name';
+import { Architecture } from '@/components/case-study/architecture';
+import { CaseTechTags } from '@/components/case-study/case-tech-tags';
+import { PageTransition } from '@/components/page-transition';
+import { tech } from '@/content/tech';
+import { hasLocale, locales, type Locale } from '@/i18n/config';
+import { getDictionary } from '@/i18n/dictionaries';
+import { buildCaseStudy, projectIndex } from '@/lib/career';
 
 export function generateStaticParams() {
   return projectIndex().map(({ project }) => ({ slug: project.id }));
 }
 
-export async function generateMetadata({ params }: PageProps<"/[lang]/projects/[slug]">): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: PageProps<'/[lang]/projects/[slug]'>): Promise<Metadata> {
   const { lang, slug } = await params;
   if (!hasLocale(lang)) return {};
   const data = buildCaseStudy(slug, lang);
@@ -30,7 +32,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/projects/[
   };
 }
 
-export default async function ProjectPage({ params }: PageProps<"/[lang]/projects/[slug]">) {
+export default async function ProjectPage({ params }: PageProps<'/[lang]/projects/[slug]'>) {
   const { lang, slug } = await params;
   if (!hasLocale(lang)) notFound();
   const data = buildCaseStudy(slug, lang);
@@ -45,7 +47,7 @@ export default async function ProjectPage({ params }: PageProps<"/[lang]/project
         <article className="mx-auto max-w-6xl px-5 pt-10 pb-24 sm:px-8">
           <Link
             href={`/${lang}#historial`}
-            transitionTypes={["nav-back"]}
+            transitionTypes={['nav-back']}
             className="font-mono text-xs text-muted transition-colors hover:text-ink"
           >
             ← {t.back}
@@ -81,7 +83,11 @@ export default async function ProjectPage({ params }: PageProps<"/[lang]/project
 
               {data.architecture && (
                 <Section title={t.architecture}>
-                  <Architecture steps={data.architecture} lane={data.lane} label={`${t.architecture}: ${data.name}`} />
+                  <Architecture
+                    steps={data.architecture}
+                    lane={data.lane}
+                    label={`${t.architecture}: ${data.name}`}
+                  />
                 </Section>
               )}
 
@@ -117,20 +123,28 @@ export default async function ProjectPage({ params }: PageProps<"/[lang]/project
                 </Fact>
                 {data.tech.length > 0 && (
                   <Fact term={t.stack}>
-                    <CaseTechTags lang={lang} items={data.tech.map((id) => ({ id, label: tech[id].label }))} />
+                    <CaseTechTags
+                      lang={lang}
+                      items={data.tech.map((id) => ({ id, label: tech[id].label }))}
+                    />
                   </Fact>
                 )}
               </dl>
             </aside>
           </div>
 
-          <nav aria-label={t.pagerLabel} className="mt-24 grid grid-cols-2 gap-6 border-t border-rule pt-8">
+          <nav
+            aria-label={t.pagerLabel}
+            className="mt-24 grid grid-cols-2 gap-6 border-t border-rule pt-8"
+          >
             {data.prev ? (
               <Pager lang={lang} project={data.prev} label={t.newer} direction="nav-back" />
             ) : (
               <span />
             )}
-            {data.next && <Pager lang={lang} project={data.next} label={t.older} direction="nav-forward" />}
+            {data.next && (
+              <Pager lang={lang} project={data.next} label={t.older} direction="nav-forward" />
+            )}
           </nav>
         </article>
       </PageTransition>
@@ -141,7 +155,9 @@ export default async function ProjectPage({ params }: PageProps<"/[lang]/project
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section>
-      <h2 className="mb-5 border-b border-ink pb-2 font-mono text-xs tracking-wide uppercase">{title}</h2>
+      <h2 className="mb-5 border-b border-ink pb-2 font-mono text-xs tracking-wide uppercase">
+        {title}
+      </h2>
       {children}
     </section>
   );
@@ -152,7 +168,11 @@ function Bullets({ items, color }: { items: string[]; color: string }) {
     <ul className="max-w-prose space-y-2.5 text-[1.05rem] leading-relaxed">
       {items.map((item) => (
         <li key={item} className="relative pl-6">
-          <span aria-hidden className="absolute top-[0.75em] left-0 h-0.5 w-3" style={{ background: color }} />
+          <span
+            aria-hidden
+            className="absolute top-[0.75em] left-0 h-0.5 w-3"
+            style={{ background: color }}
+          />
           {item}
         </li>
       ))}
@@ -178,18 +198,16 @@ function Pager({
   lang: Locale;
   project: { id: string; name: string };
   label: string;
-  direction: "nav-forward" | "nav-back";
+  direction: 'nav-forward' | 'nav-back';
 }) {
-  const forward = direction === "nav-forward";
+  const forward = direction === 'nav-forward';
   return (
     <Link
       href={`/${lang}/projects/${project.id}`}
       transitionTypes={[direction]}
-      className={`group block ${forward ? "text-right" : ""}`}
+      className={`group block ${forward ? 'text-right' : ''}`}
     >
-      <span className="font-mono text-xs text-muted">
-        {forward ? `${label} →` : `← ${label}`}
-      </span>
+      <span className="font-mono text-xs text-muted">{forward ? `${label} →` : `← ${label}`}</span>
       <span className="mt-1 block font-semibold underline decoration-rule underline-offset-4 transition-colors group-hover:decoration-ink">
         {project.name}
       </span>

@@ -1,15 +1,15 @@
-"use client";
+'use client';
 
-import Link from "next/link";
-import { useState } from "react";
-import type { TechId } from "@/content/tech";
-import type { Locale } from "@/i18n/config";
-import { getDictionary } from "@/i18n/dictionaries";
-import type { Row, View } from "@/lib/career";
-import { useExplorer } from "./explorer-context";
-import { CURVE_HEIGHT, GRAPH_WIDTH, GraphCell, NODE_Y, laneColor, type NodeShape } from "./graph";
-import { ProjectName } from "./project-name";
-import { ScrollAnt } from "./scroll-ant";
+import Link from 'next/link';
+import { useState } from 'react';
+import type { TechId } from '@/content/tech';
+import type { Locale } from '@/i18n/config';
+import { getDictionary } from '@/i18n/dictionaries';
+import type { Row, View } from '@/lib/career';
+import { useExplorer } from './explorer-context';
+import { CURVE_HEIGHT, GRAPH_WIDTH, GraphCell, NODE_Y, laneColor, type NodeShape } from './graph';
+import { ProjectName } from './project-name';
+import { ScrollAnt } from './scroll-ant';
 
 type Props = {
   lang: Locale;
@@ -19,17 +19,17 @@ type Props = {
 
 const shapeOf = (row: Row): NodeShape => {
   switch (row.kind) {
-    case "head":
-      return "head";
-    case "role":
-      return "branch";
-    case "project":
-      return "commit";
-    case "merge":
-    case "branch":
-      return "merge";
-    case "tag":
-      return "tag";
+    case 'head':
+      return 'head';
+    case 'role':
+      return 'branch';
+    case 'project':
+      return 'commit';
+    case 'merge':
+    case 'branch':
+      return 'merge';
+    case 'tag':
+      return 'tag';
   }
 };
 
@@ -86,11 +86,11 @@ export function Timeline({ lang, rows, techLabels }: Props) {
         {visible.map((row, index) => {
           const match = tech !== null && row.tech.includes(tech);
           const dim = tech !== null && !match;
-          const hasCurve = row.kind === "merge" || row.kind === "branch";
+          const hasCurve = row.kind === 'merge' || row.kind === 'branch';
           return (
             <li
               key={row.id}
-              className={`relative grid ${animate ? "animate-[row-in_400ms_ease-out_both]" : ""}`}
+              className={`relative grid ${animate ? 'animate-[row-in_400ms_ease-out_both]' : ''}`}
               style={{
                 gridTemplateColumns: `${GRAPH_WIDTH}px 1fr`,
                 minHeight: hasCurve ? NODE_Y + CURVE_HEIGHT + 10 : undefined,
@@ -99,7 +99,7 @@ export function Timeline({ lang, rows, techLabels }: Props) {
             >
               <GraphCell graph={row.graph} shape={shapeOf(row)} highlighted={match} />
               <div
-                className={`col-start-2 min-w-0 py-3 pl-2 transition-opacity duration-300 ${dim ? "opacity-30" : ""}`}
+                className={`col-start-2 min-w-0 py-3 pl-2 transition-opacity duration-300 ${dim ? 'opacity-30' : ''}`}
               >
                 <Commit row={row} view={view} lang={lang} techLabels={techLabels} />
               </div>
@@ -122,7 +122,7 @@ function Meta({ children }: { children: React.ReactNode }) {
 }
 
 function Hash({ value, hideOnMobile = false }: { value: string; hideOnMobile?: boolean }) {
-  return <span className={`text-muted/80 ${hideOnMobile ? "hidden sm:inline" : ""}`}>{value}</span>;
+  return <span className={`text-muted/80 ${hideOnMobile ? 'hidden sm:inline' : ''}`}>{value}</span>;
 }
 
 function BranchPill({ name, lane }: { name: string; lane: number }) {
@@ -137,7 +137,15 @@ function BranchPill({ name, lane }: { name: string; lane: number }) {
   );
 }
 
-function TechTags({ ids, lang, techLabels }: { ids: TechId[]; lang: Locale; techLabels: Record<TechId, string> }) {
+function TechTags({
+  ids,
+  lang,
+  techLabels,
+}: {
+  ids: TechId[];
+  lang: Locale;
+  techLabels: Record<TechId, string>;
+}) {
   const t = getDictionary(lang).history;
   const { tech, toggleTech } = useExplorer();
   if (!ids.length) return null;
@@ -174,7 +182,7 @@ function Commit({
   const t = getDictionary(lang).history;
 
   switch (row.kind) {
-    case "head":
+    case 'head':
       return (
         <div>
           <Meta>
@@ -182,7 +190,7 @@ function Commit({
             <Hash value={row.hash} />
           </Meta>
           <p className="mt-1 text-lg font-semibold">
-            {t.head}{" "}
+            {t.head}{' '}
             <a href="#contacto" className="text-accent underline-offset-4 hover:underline">
               {t.headCta} →
             </a>
@@ -190,7 +198,7 @@ function Commit({
         </div>
       );
 
-    case "merge":
+    case 'merge':
       return (
         <Meta>
           <Hash value={row.hash} hideOnMobile />
@@ -199,7 +207,7 @@ function Commit({
         </Meta>
       );
 
-    case "branch":
+    case 'branch':
       return (
         <Meta>
           <Hash value={row.hash} hideOnMobile />
@@ -210,11 +218,13 @@ function Commit({
         </Meta>
       );
 
-    case "tag":
+    case 'tag':
       return (
         <div>
           <Meta>
-            <span className="rounded-full border border-ink px-2 leading-5 text-ink">tag: {row.tag}</span>
+            <span className="rounded-full border border-ink px-2 leading-5 text-ink">
+              tag: {row.tag}
+            </span>
             <Hash value={row.hash} />
           </Meta>
           <p className="mt-1 font-semibold">{row.title}</p>
@@ -222,7 +232,7 @@ function Commit({
         </div>
       );
 
-    case "project":
+    case 'project':
       return (
         <article>
           <Meta>
@@ -234,7 +244,7 @@ function Commit({
           <h3 className="mt-1 flex flex-wrap items-baseline gap-x-3 text-lg font-semibold">
             <Link
               href={`/${lang}/projects/${row.id}`}
-              transitionTypes={["nav-forward"]}
+              transitionTypes={['nav-forward']}
               className="underline decoration-rule underline-offset-4 transition-colors hover:decoration-ink"
             >
               <ProjectName id={row.id}>{row.name}</ProjectName>
@@ -255,8 +265,8 @@ function Commit({
         </article>
       );
 
-    case "role": {
-      const showDetail = view === "companies";
+    case 'role': {
+      const showDetail = view === 'companies';
       return (
         <article>
           <Meta>
@@ -265,7 +275,9 @@ function Commit({
             <span>{row.period}</span>
             <span>· {row.duration}</span>
           </Meta>
-          <h3 className={`mt-1 font-semibold leading-snug ${row.compact ? "text-base" : "text-xl"}`}>
+          <h3
+            className={`mt-1 font-semibold leading-snug ${row.compact ? 'text-base' : 'text-xl'}`}
+          >
             {row.title}
             <span className="font-normal text-muted"> · {row.company}</span>
           </h3>
@@ -293,7 +305,7 @@ function Commit({
                 <Link
                   key={project.id}
                   href={`/${lang}/projects/${project.id}`}
-                  transitionTypes={["nav-forward"]}
+                  transitionTypes={['nav-forward']}
                   className="underline decoration-rule underline-offset-4 transition-colors hover:decoration-ink"
                 >
                   {project.name}
@@ -307,4 +319,3 @@ function Commit({
     }
   }
 }
-

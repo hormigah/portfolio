@@ -1,0 +1,18 @@
+# Dependencias y lockfiles
+node_modules
+pnpm-lock.yaml
+
+# Salidas de build y caché
+.next
+out
+build
+coverage
+.vercel
+next-env.d.ts
+
+# Archivos privados (CV con datos personales; nunca se versionan)
+docs/CV*
+
+# Skills de terceros: se conservan tal como las publica su autor
+.agents/skills/react-doctor
+.agents/skills/vercel-react-best-practices

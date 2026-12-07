@@ -13,10 +13,20 @@ Todo el contenido sale de `src/content/` (empresas, roles, proyectos, tecnologí
 
 ## Desarrollo
 
+Requiere Node 26 (`nvm use`) y pnpm 10 (la versión exacta está en `packageManager`).
+
 ```bash
-npm install
-npm run dev
+pnpm install
+pnpm dev
 ```
+
+| Comando                             | Qué hace                                      |
+| ----------------------------------- | --------------------------------------------- |
+| `pnpm lint` / `pnpm lint:fix`       | ESLint                                        |
+| `pnpm format` / `pnpm format:check` | Prettier                                      |
+| `pnpm type-check`                   | TypeScript sin emitir                         |
+| `pnpm build`                        | Build de producción                           |
+| `pnpm react-doctor --scope changed` | Revisa los componentes cambiados (solo avisa) |
 
 Next.js 16 (App Router, Cache Components) · React 19 · Tailwind 4 · `@react-pdf/renderer`.
 
@@ -33,11 +43,28 @@ salvo la redirección de idioma.
    en **Settings → Environment Variables** y vuelve a desplegar: las URLs canónicas,
    el sitemap y robots se fijan al compilar.
 
+## Versiones
+
+Semver en `version` de `package.json`. Se sube en el PR con
+`pnpm version <patch|minor|major> --no-git-tag-version`; al mergear a `main`,
+`.github/workflows/release.yml` crea el tag y el GitHub Release. Guía completa en
+[`docs/publicar.md`](docs/publicar.md).
+
+## Agentes (Claude Code y Codex)
+
+- [`AGENTS.md`](AGENTS.md): reglas del proyecto para cualquier agente. Codex lo lee directo;
+  [`CLAUDE.md`](CLAUDE.md) lo importa para Claude Code.
+- [`.agents/skills/`](.agents/skills): skills compartidos (`release`, `react-doctor`,
+  `vercel-react-best-practices`). Codex los lee desde ahí y `.claude/skills/` tiene enlaces
+  a las mismas carpetas.
+- [`.claude/settings.json`](.claude/settings.json): comandos de verificación permitidos sin
+  confirmación en Claude Code.
+
 ## Rutas
 
-| Ruta | Tipo |
-| --- | --- |
-| `/` | Redirige a `/es` o `/en` según el navegador |
-| `/[lang]`, `/[lang]/projects/[slug]` | Estáticas |
-| `/[lang]/cv.pdf` | Estática (PDF generado en el build) |
-| `/sitemap.xml`, `/robots.txt` | Estáticas |
+| Ruta                                 | Tipo                                        |
+| ------------------------------------ | ------------------------------------------- |
+| `/`                                  | Redirige a `/es` o `/en` según el navegador |
+| `/[lang]`, `/[lang]/projects/[slug]` | Estáticas                                   |
+| `/[lang]/cv.pdf`                     | Estática (PDF generado en el build)         |
+| `/sitemap.xml`, `/robots.txt`        | Estáticas                                   |

@@ -1,11 +1,11 @@
-"use client";
+'use client';
 
-import { useState } from "react";
-import type { Locale } from "@/i18n/config";
-import { getDictionary } from "@/i18n/dictionaries";
-import type { buildStackEvolution, SkillGroup } from "@/lib/career";
-import { useExplorer } from "./explorer-context";
-import { StackEvolution } from "./stack-evolution";
+import { useState } from 'react';
+import type { Locale } from '@/i18n/config';
+import { getDictionary } from '@/i18n/dictionaries';
+import type { buildStackEvolution, SkillGroup } from '@/lib/career';
+import { useExplorer } from './explorer-context';
+import { StackEvolution } from './stack-evolution';
 
 type Props = {
   lang: Locale;
@@ -15,19 +15,19 @@ type Props = {
   evolution: ReturnType<typeof buildStackEvolution>;
 };
 
-type StackView = "evolution" | "list";
+type StackView = 'evolution' | 'list';
 
 export function Stack({ lang, groups, range, evolution }: Props) {
   const t = getDictionary(lang);
   const { tech, toggleTech } = useExplorer();
-  const [view, setView] = useState<StackView>("evolution");
+  const [view, setView] = useState<StackView>('evolution');
   const span = range.to - range.from;
 
   const select = (id: Parameters<typeof toggleTech>[0]) => {
     const activating = tech !== id;
     toggleTech(id);
     if (activating) {
-      document.getElementById("historial")?.scrollIntoView({ block: "start" });
+      document.getElementById('historial')?.scrollIntoView({ block: 'start' });
     }
   };
 
@@ -51,10 +51,17 @@ export function Stack({ lang, groups, range, evolution }: Props) {
         ))}
       </div>
 
-      {view === "evolution" ? (
+      {view === 'evolution' ? (
         <StackEvolution lang={lang} {...evolution} onSelect={select} />
       ) : (
-        <SkillList lang={lang} groups={groups} span={span} from={range.from} tech={tech} onSelect={select} />
+        <SkillList
+          lang={lang}
+          groups={groups}
+          span={span}
+          from={range.from}
+          tech={tech}
+          onSelect={select}
+        />
       )}
     </div>
   );
@@ -73,14 +80,17 @@ function SkillList({
   span: number;
   from: number;
   tech: string | null;
-  onSelect: (id: SkillGroup["items"][number]["id"]) => void;
+  onSelect: (id: SkillGroup['items'][number]['id']) => void;
 }) {
   const t = getDictionary(lang);
   return (
     <div className="grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
       {groups.map((group) => (
         <section key={group.id} aria-labelledby={`stack-${group.id}`}>
-          <h3 id={`stack-${group.id}`} className="border-b border-ink pb-2 font-mono text-xs tracking-wide uppercase">
+          <h3
+            id={`stack-${group.id}`}
+            className="border-b border-ink pb-2 font-mono text-xs tracking-wide uppercase"
+          >
             {group.label}
           </h3>
           <ul>

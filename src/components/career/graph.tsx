@@ -1,4 +1,4 @@
-import type { Anchor, Graph } from "@/lib/career";
+import type { Anchor, Graph } from '@/lib/career';
 
 /** Geometría del git graph, en píxeles. */
 export const LANE_GAP = 14;
@@ -14,18 +14,18 @@ export const laneColor = (lane: number) => `var(--lane-${lane})`;
 
 const anchorY = (anchor: Anchor): number | string => {
   switch (anchor) {
-    case "top":
+    case 'top':
       return 0;
-    case "node":
+    case 'node':
       return NODE_Y;
-    case "curve":
+    case 'curve':
       return NODE_Y + CURVE_HEIGHT;
-    case "bottom":
-      return "100%";
+    case 'bottom':
+      return '100%';
   }
 };
 
-export type NodeShape = "head" | "branch" | "commit" | "merge" | "tag";
+export type NodeShape = 'head' | 'branch' | 'commit' | 'merge' | 'tag';
 
 type Props = {
   graph: Graph;
@@ -78,22 +78,30 @@ export function GraphCell({ graph, shape, highlighted }: Props) {
 
       {highlighted && <circle cx={x} cy={NODE_Y} r={11} fill={color} opacity={0.18} />}
 
-      {shape === "head" && (
+      {shape === 'head' && (
         <>
-          <circle cx={x} cy={NODE_Y} r={8} fill="none" stroke={color} strokeWidth={1.5} strokeDasharray="2 3" />
+          <circle
+            cx={x}
+            cy={NODE_Y}
+            r={8}
+            fill="none"
+            stroke={color}
+            strokeWidth={1.5}
+            strokeDasharray="2 3"
+          />
           <circle cx={x} cy={NODE_Y} r={4} fill={color} />
         </>
       )}
-      {shape === "branch" && (
+      {shape === 'branch' && (
         <circle cx={x} cy={NODE_Y} r={6} fill={color} stroke="var(--paper)" strokeWidth={2.5} />
       )}
-      {shape === "commit" && (
+      {shape === 'commit' && (
         <circle cx={x} cy={NODE_Y} r={4.5} fill="var(--paper)" stroke={color} strokeWidth={2} />
       )}
-      {shape === "merge" && (
+      {shape === 'merge' && (
         <circle cx={x} cy={NODE_Y} r={3.5} fill={color} stroke="var(--paper)" strokeWidth={2} />
       )}
-      {shape === "tag" && (
+      {shape === 'tag' && (
         <rect
           x={x - 5}
           y={NODE_Y - 5}

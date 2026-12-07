@@ -12,14 +12,20 @@ export function Ant({ className, moving = false, rotate = 0, title }: AntProps) 
   return (
     <svg
       viewBox="0 0 24 32"
-      className={`ant ${className ?? ""}`}
+      className={`ant ${className ?? ''}`}
       data-moving={moving}
       style={rotate ? { transform: `rotate(${rotate}deg)` } : undefined}
-      role={title ? "img" : undefined}
+      role={title ? 'img' : undefined}
       aria-hidden={title ? undefined : true}
       aria-label={title}
     >
-      <g fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round">
+      <g
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.3"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
         <path d="M11 4.5 8 1M13 4.5 16 1" />
         <g className="ant-legs-a">
           <path d="M10.5 11 6.5 8.5 5 5.5" />
