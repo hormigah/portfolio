@@ -1,7 +1,7 @@
 import { companies, milestones, roles, type Role, type YearMonth } from "@/content/experience";
 import { profile } from "@/content/profile";
 import { tech, techCategories, type TechCategory, type TechId, type TechLevel } from "@/content/tech";
-import { pick, type Locale } from "@/i18n/config";
+import { pick, type Locale, type Localized } from "@/i18n/config";
 
 /* ------------------------------------------------------------------ */
 /* Tipos que viajan al cliente (todo serializable y ya traducido)      */
@@ -40,6 +40,8 @@ export type RoleRow = RowBase & {
   duration: string;
   summary: string;
   highlights: string[];
+  /** Enlaces a los casos de estudio de este rol. */
+  projects: { id: string; name: string }[];
   /** En la vista de proyectos se muestra compacta. */
   compact: boolean;
 };
@@ -187,6 +189,7 @@ const roleDrafts = (role: Role, view: View, lang: Locale): Draft[] => {
       duration: formatDuration(monthsBetween(role.start, role.end), lang),
       summary: pick(role.summary, lang),
       highlights: pick(role.highlights, lang),
+      projects: role.projects.map((p) => ({ id: p.id, name: p.name })),
       compact: showProjects,
       tech: role.tech,
     },
@@ -362,5 +365,109 @@ export function careerFacts() {
     companies: companyCount,
     reactSince: sinceOf("react"),
     drupalSince: sinceOf("drupal"),
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* Proyectos y casos de estudio                                         */
+/* ------------------------------------------------------------------ */
+
+const localize = (value: string | Localized, lang: Locale) =>
+  typeof value === "string" ? value : pick(value, lang);
+
+/** Todos los proyectos, del más reciente al más antiguo. */
+export function projectIndex() {
+  return roles.flatMap((role) =>
+    role.projects.map((project) => ({ project, role, company: companies[role.company] })),
+  );
+}
+
+export type CaseStudyData = {
+  id: string;
+  name: string;
+  url?: string;
+  summary: string;
+  hash: string;
+  branch: string;
+  lane: number;
+  company: string;
+  roleTitle: string;
+  period: string;
+  duration: string;
+  roleHighlights: string[];
+  tech: TechId[];
+  challenge?: string;
+  architecture?: { label: string; note: string; via?: string }[];
+  contributions?: string[];
+  results?: string[];
+  prev?: { id: string; name: string };
+  next?: { id: string; name: string };
+};
+
+export function buildCaseStudy(id: string, lang: Locale): CaseStudyData | null {
+  const all = projectIndex();
+  const index = all.findIndex((entry) => entry.project.id === id);
+  if (index === -1) return null;
+
+  const { project, role, company } = all[index];
+  const cs = project.caseStudy;
+  const neighbour = (i: number) =>
+    all[i] ? { id: all[i].project.id, name: all[i].project.name } : undefined;
+
+  return {
+    id: project.id,
+    name: project.name,
+    url: project.url,
+    summary: pick(project.summary, lang),
+    hash: shortHash(project.id),
+    branch: company.branch,
+    lane: company.lane,
+    company: company.name,
+    roleTitle: pick(role.title, lang),
+    period: `${formatMonth(role.start, lang)} — ${formatMonth(role.end, lang)}`,
+    duration: formatDuration(monthsBetween(role.start, role.end), lang),
+    roleHighlights: pick(role.highlights, lang),
+    tech: project.tech,
+    challenge: cs?.challenge && pick(cs.challenge, lang),
+    architecture: cs?.architecture?.map((step) => ({
+      label: localize(step.label, lang),
+      note: pick(step.note, lang),
+      via: step.via && pick(step.via, lang),
+    })),
+    contributions: cs?.contributions && pick(cs.contributions, lang),
+    results: cs?.results && pick(cs.results, lang),
+    // "Anterior" = más reciente en el historial; "siguiente" = más antiguo.
+    prev: neighbour(index - 1),
+    next: neighbour(index + 1),
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* Hoja de vida (PDF)                                                   */
+/* ------------------------------------------------------------------ */
+
+export function buildCv(lang: Locale) {
+  return {
+    roles: roles.map((role) => {
+      const company = companies[role.company];
+      return {
+        id: role.id,
+        company: company.name,
+        city: company.city,
+        lane: company.lane,
+        title: pick(role.title, lang),
+        period: `${formatMonth(role.start, lang)} — ${formatMonth(role.end, lang)}`,
+        duration: formatDuration(monthsBetween(role.start, role.end), lang),
+        highlights: pick(role.highlights, lang),
+        tech: role.tech.map((id) => tech[id].label),
+        projects: role.projects.map((p) => ({ name: p.name, summary: pick(p.summary, lang) })),
+      };
+    }),
+    education: milestones.map((m) => ({
+      title: pick(m.title, lang),
+      place: m.place,
+      year: String(parse(m.date).y),
+    })),
+    skills: buildSkills(lang),
   };
 }

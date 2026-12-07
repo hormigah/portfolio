@@ -10,12 +10,17 @@ type Explorer = {
   tech: TechId | null;
   /** Activa el filtro; si ya estaba activo, lo quita. */
   toggleTech: (id: TechId) => void;
+  selectTech: (id: TechId) => void;
   clearTech: () => void;
 };
 
 const ExplorerContext = createContext<Explorer | null>(null);
 
-/** Comparte la vista y el filtro de tecnología entre el historial y el stack. */
+/**
+ * Comparte la vista y el filtro de tecnología entre el historial, el stack,
+ * los casos de estudio y la paleta ⌘K. Vive en el layout, así el estado se
+ * conserva al navegar entre páginas.
+ */
 export function ExplorerProvider({ children }: { children: ReactNode }) {
   const [view, setView] = useState<View>("companies");
   const [tech, setTech] = useState<TechId | null>(null);
@@ -24,11 +29,12 @@ export function ExplorerProvider({ children }: { children: ReactNode }) {
     (id: TechId) => setTech((current) => (current === id ? null : id)),
     [],
   );
+  const selectTech = useCallback((id: TechId) => setTech(id), []);
   const clearTech = useCallback(() => setTech(null), []);
 
   const value = useMemo(
-    () => ({ view, setView, tech, toggleTech, clearTech }),
-    [view, tech, toggleTech, clearTech],
+    () => ({ view, setView, tech, toggleTech, selectTech, clearTech }),
+    [view, tech, toggleTech, selectTech, clearTech],
   );
 
   return <ExplorerContext value={value}>{children}</ExplorerContext>;

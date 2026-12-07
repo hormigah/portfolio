@@ -1,9 +1,9 @@
 import { notFound } from "next/navigation";
-import { ExplorerProvider } from "@/components/career/explorer-context";
 import { Stack } from "@/components/career/stack";
 import { Timeline } from "@/components/career/timeline";
 import { Contact } from "@/components/contact";
 import { Hero } from "@/components/hero";
+import { PageTransition } from "@/components/page-transition";
 import { profile } from "@/content/profile";
 import { tech, type TechId } from "@/content/tech";
 import { hasLocale } from "@/i18n/config";
@@ -25,9 +25,9 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
 
   return (
     <main id="contenido">
-      <Hero lang={lang} />
+      <PageTransition>
+        <Hero lang={lang} />
 
-      <ExplorerProvider>
         <section id="historial" aria-labelledby="historial-titulo" className="mx-auto max-w-6xl px-5 py-20 sm:px-8">
           <SectionHeading id="historial-titulo" title={t.history.title} intro={t.history.intro} />
           <Timeline lang={lang} rows={rows} techLabels={techLabels} />
@@ -39,17 +39,17 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
             <Stack lang={lang} groups={skills} range={range} />
           </div>
         </section>
-      </ExplorerProvider>
 
-      <section id="contacto" aria-labelledby="contacto-titulo" className="dot-grid border-t border-rule">
-        <div className="mx-auto max-w-6xl px-5 py-24 sm:px-8">
-          <Contact lang={lang} />
-        </div>
-      </section>
+        <section id="contacto" aria-labelledby="contacto-titulo" className="dot-grid border-t border-rule">
+          <div className="mx-auto max-w-6xl px-5 py-24 sm:px-8">
+            <Contact lang={lang} />
+          </div>
+        </section>
 
-      <footer className="border-t border-rule">
-        <p className="mx-auto max-w-6xl px-5 py-6 font-mono text-xs text-muted sm:px-8">{t.footer}</p>
-      </footer>
+        <footer className="border-t border-rule">
+          <p className="mx-auto max-w-6xl px-5 py-6 font-mono text-xs text-muted sm:px-8">{t.footer}</p>
+        </footer>
+      </PageTransition>
     </main>
   );
 }

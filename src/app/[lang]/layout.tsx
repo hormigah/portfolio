@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Hanken_Grotesk, Martian_Mono } from "next/font/google";
 import { notFound } from "next/navigation";
+import { ExplorerProvider } from "@/components/career/explorer-context";
 import { SiteHeader } from "@/components/site-header";
 import { hasLocale, locales } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
@@ -51,8 +52,10 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className="min-h-dvh">
-        <SiteHeader lang={lang} />
-        {children}
+        <ExplorerProvider>
+          <SiteHeader lang={lang} />
+          {children}
+        </ExplorerProvider>
       </body>
     </html>
   );

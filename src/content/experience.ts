@@ -13,12 +13,34 @@ export type Company = {
   lane: 1 | 2 | 3 | 4 | 5;
 };
 
+/** Una pieza del diagrama de arquitectura (se dibuja como un flujo lineal). */
+export type ArchitectureStep = {
+  label: string | Localized;
+  note: Localized;
+  /** Cómo se conecta con el paso siguiente, p. ej. "API REST". */
+  via?: Localized;
+};
+
+/**
+ * Caso de estudio. Todos los campos son opcionales: las secciones sin datos
+ * no se muestran. Completa `challenge` y `results` con lo que puedas contar
+ * (cifras de tráfico, tiempos de carga, tamaño del equipo…).
+ */
+export type CaseStudy = {
+  challenge?: Localized;
+  architecture?: ArchitectureStep[];
+  contributions?: Localized<string[]>;
+  results?: Localized<string[]>;
+};
+
 export type Project = {
+  /** También es el slug de la página del caso: /[lang]/projects/[id]. */
   id: string;
   name: string;
   url?: string;
   summary: Localized;
   tech: TechId[];
+  caseStudy?: CaseStudy;
 };
 
 export type Role = {
@@ -127,7 +149,8 @@ export const roles: Role[] = [
           es: "Plataforma de inteligencia de código con IA.",
           en: "AI-powered code intelligence platform.",
         },
-        tech: ["react", "mui", "jest"],
+        // TODO: confirmar el stack del proyecto (la hoja de vida no lo detalla).
+        tech: [],
       },
       {
         id: "plateapr",
@@ -138,6 +161,24 @@ export const roles: Role[] = [
           en: "High-traffic WordPress site with a custom Timber theme and plugins for its REST API.",
         },
         tech: ["wordpress", "timber", "php", "restapi"],
+        caseStudy: {
+          architecture: [
+            {
+              label: "WordPress",
+              note: { es: "Contenido y plugins a medida", en: "Content and custom plugins" },
+              via: { es: "plantillas Twig", en: "Twig templates" },
+            },
+            {
+              label: "Timber",
+              note: { es: "Tema a medida", en: "Custom theme" },
+              via: { es: "HTML", en: "HTML" },
+            },
+            {
+              label: { es: "Visitantes", en: "Visitors" },
+              note: { es: "Sitio de alto tráfico", en: "High-traffic site" },
+            },
+          ],
+        },
       },
       {
         id: "mapa-plateapr",
@@ -148,6 +189,24 @@ export const roles: Role[] = [
           en: "Places map with dynamic content: Next.js 14 on the front end and WordPress as a headless CMS.",
         },
         tech: ["nextjs", "react", "wordpress", "restapi"],
+        caseStudy: {
+          architecture: [
+            {
+              label: "WordPress",
+              note: { es: "CMS headless", en: "Headless CMS" },
+              via: { es: "API REST", en: "REST API" },
+            },
+            {
+              label: "Next.js 14",
+              note: { es: "Frontend del mapa de lugares", en: "Places map front end" },
+              via: { es: "HTML + JS", en: "HTML + JS" },
+            },
+            {
+              label: { es: "Navegador", en: "Browser" },
+              note: { es: "Contenido dinámico", en: "Dynamic content" },
+            },
+          ],
+        },
       },
     ],
   },
@@ -187,6 +246,19 @@ export const roles: Role[] = [
           en: "Dynamic content built with Angular and WordPress.",
         },
         tech: ["angular", "wordpress"],
+        caseStudy: {
+          architecture: [
+            {
+              label: "WordPress",
+              note: { es: "Gestión de contenido", en: "Content management" },
+              via: { es: "contenido", en: "content" },
+            },
+            {
+              label: "Angular",
+              note: { es: "Frontend con contenido dinámico", en: "Front end with dynamic content" },
+            },
+          ],
+        },
       },
       {
         id: "cambio-colombia",
@@ -196,7 +268,8 @@ export const roles: Role[] = [
           es: "Sitio de alto tráfico.",
           en: "High-traffic website.",
         },
-        tech: ["drupal", "akamai"],
+        // TODO: confirmar el stack del proyecto (la hoja de vida no lo detalla).
+        tech: [],
       },
       {
         id: "axioma",
@@ -207,6 +280,19 @@ export const roles: Role[] = [
           en: "Drupal multisite.",
         },
         tech: ["drupal", "php"],
+        caseStudy: {
+          architecture: [
+            {
+              label: { es: "Un código Drupal", en: "One Drupal codebase" },
+              note: { es: "Módulos y configuración compartidos", en: "Shared modules and config" },
+              via: { es: "multisitio", en: "multisite" },
+            },
+            {
+              label: { es: "Varios sitios", en: "Several sites" },
+              note: { es: "Cada uno con su propio contenido", en: "Each with its own content" },
+            },
+          ],
+        },
       },
     ],
   },

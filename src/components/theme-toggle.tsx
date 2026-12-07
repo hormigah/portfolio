@@ -1,36 +1,16 @@
 "use client";
 
 import { useLayoutEffect } from "react";
-import { THEME_STORAGE_KEY as STORAGE_KEY } from "@/lib/theme";
-
-const currentTheme = () =>
-  document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+import { applyStoredTheme, toggleTheme } from "@/lib/theme-client";
 
 export function ThemeToggle({ label }: { label: string }) {
   // En desarrollo, Strict Mode limpia los atributos de <html> al remontar.
-  useLayoutEffect(() => {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    const theme =
-      saved === "light" || saved === "dark"
-        ? saved
-        : matchMedia("(prefers-color-scheme: dark)").matches
-          ? "dark"
-          : "light";
-    document.documentElement.setAttribute("data-theme", theme);
-  }, []);
-
-  const toggle = () => {
-    const next = currentTheme() === "dark" ? "light" : "dark";
-    document.documentElement.setAttribute("data-theme", next);
-    try {
-      localStorage.setItem(STORAGE_KEY, next);
-    } catch {}
-  };
+  useLayoutEffect(applyStoredTheme, []);
 
   return (
     <button
       type="button"
-      onClick={toggle}
+      onClick={toggleTheme}
       aria-label={label}
       title={label}
       className="grid size-9 place-items-center rounded-full text-muted transition-colors hover:bg-rule/60 hover:text-ink"

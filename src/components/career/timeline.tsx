@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import type { TechId } from "@/content/tech";
 import type { Locale } from "@/i18n/config";
@@ -7,6 +8,7 @@ import { getDictionary } from "@/i18n/dictionaries";
 import type { Row, View } from "@/lib/career";
 import { useExplorer } from "./explorer-context";
 import { CURVE_HEIGHT, GRAPH_WIDTH, GraphCell, NODE_Y, laneColor, type NodeShape } from "./graph";
+import { ProjectName } from "./project-name";
 import { ScrollAnt } from "./scroll-ant";
 
 type Props = {
@@ -229,20 +231,23 @@ function Commit({
               feat(<span style={{ color: laneColor(row.lane) }}>{row.branch}</span>)
             </span>
           </Meta>
-          <h3 className="mt-1 text-lg font-semibold">
-            {row.url ? (
+          <h3 className="mt-1 flex flex-wrap items-baseline gap-x-3 text-lg font-semibold">
+            <Link
+              href={`/${lang}/projects/${row.id}`}
+              transitionTypes={["nav-forward"]}
+              className="underline decoration-rule underline-offset-4 transition-colors hover:decoration-ink"
+            >
+              <ProjectName id={row.id}>{row.name}</ProjectName>
+            </Link>
+            {row.url && (
               <a
                 href={row.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="underline decoration-rule underline-offset-4 transition-colors hover:decoration-ink"
+                className="font-mono text-xs font-normal text-muted transition-colors hover:text-ink"
               >
-                {row.name}
-                <span className="sr-only"> ({t.visit})</span>
-                <span aria-hidden className="ml-1 text-sm text-muted">↗</span>
+                {t.visit} ↗
               </a>
-            ) : (
-              row.name
             )}
           </h3>
           <p className="mt-1 max-w-prose text-[0.95rem] text-muted">{row.summary}</p>
@@ -281,9 +286,25 @@ function Commit({
               ))}
             </ul>
           )}
+          {showDetail && row.projects.length > 0 && (
+            <p className="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1 font-mono text-xs">
+              <span className="text-muted">{getDictionary(lang).cv.projects}:</span>
+              {row.projects.map((project) => (
+                <Link
+                  key={project.id}
+                  href={`/${lang}/projects/${project.id}`}
+                  transitionTypes={["nav-forward"]}
+                  className="underline decoration-rule underline-offset-4 transition-colors hover:decoration-ink"
+                >
+                  {project.name}
+                </Link>
+              ))}
+            </p>
+          )}
           {!row.compact && <TechTags ids={row.tech} lang={lang} techLabels={techLabels} />}
         </article>
       );
     }
   }
 }
+
