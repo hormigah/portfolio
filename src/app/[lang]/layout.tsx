@@ -1,0 +1,59 @@
+import type { Metadata } from "next";
+import { Hanken_Grotesk, Martian_Mono } from "next/font/google";
+import { notFound } from "next/navigation";
+import { SiteHeader } from "@/components/site-header";
+import { hasLocale, locales } from "@/i18n/config";
+import { getDictionary } from "@/i18n/dictionaries";
+import { themeScript } from "@/lib/theme";
+import "../globals.css";
+
+const display = Martian_Mono({
+  variable: "--font-display",
+  subsets: ["latin"],
+});
+
+const body = Hanken_Grotesk({
+  variable: "--font-body",
+  subsets: ["latin"],
+});
+
+export function generateStaticParams() {
+  return locales.map((lang) => ({ lang }));
+}
+
+export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Promise<Metadata> {
+  const { lang } = await params;
+  if (!hasLocale(lang)) return {};
+  const t = getDictionary(lang).meta;
+
+  return {
+    title: t.title,
+    description: t.description,
+    alternates: {
+      languages: Object.fromEntries(locales.map((l) => [l, `/${l}`])),
+    },
+    openGraph: {
+      title: t.title,
+      description: t.description,
+      type: "website",
+      locale: lang === "es" ? "es_CO" : "en_US",
+    },
+  };
+}
+
+export default async function RootLayout({ children, params }: LayoutProps<"/[lang]">) {
+  const { lang } = await params;
+  if (!hasLocale(lang)) notFound();
+
+  return (
+    <html lang={lang} className={`${display.variable} ${body.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
+      <body className="min-h-dvh">
+        <SiteHeader lang={lang} />
+        {children}
+      </body>
+    </html>
+  );
+}
