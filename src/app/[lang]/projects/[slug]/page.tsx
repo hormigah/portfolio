@@ -7,7 +7,7 @@ import { Architecture } from "@/components/case-study/architecture";
 import { CaseTechTags } from "@/components/case-study/case-tech-tags";
 import { PageTransition } from "@/components/page-transition";
 import { tech } from "@/content/tech";
-import { hasLocale, type Locale } from "@/i18n/config";
+import { hasLocale, locales, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { buildCaseStudy, projectIndex } from "@/lib/career";
 
@@ -23,6 +23,10 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/projects/[
   return {
     title: getDictionary(lang).project.metaTitle(data.name),
     description: data.summary,
+    alternates: {
+      canonical: `/${lang}/projects/${slug}`,
+      languages: Object.fromEntries(locales.map((l) => [l, `/${l}/projects/${slug}`])),
+    },
   };
 }
 

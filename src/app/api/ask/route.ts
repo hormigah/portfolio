@@ -8,6 +8,9 @@ import { ASK_CV_SYSTEM } from "@/lib/ask-cv-context";
  * servidor (o `ant auth login` en desarrollo).
  */
 
+/** Una respuesta corta tarda segundos; el tope evita funciones colgadas. */
+export const maxDuration = 60;
+
 const MODEL = "claude-opus-5-5";
 const MAX_QUESTION_CHARS = 500;
 const MAX_ANSWER_CHARS = 4000;

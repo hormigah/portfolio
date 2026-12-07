@@ -8,6 +8,7 @@ import { profile } from "@/content/profile";
 import { hasLocale, locales } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { buildTerminalData } from "@/lib/terminal";
+import { siteUrl } from "@/lib/site";
 import { themeScript } from "@/lib/theme";
 import "../globals.css";
 
@@ -33,8 +34,10 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
   return {
     title: t.title,
     description: t.description,
+    metadataBase: siteUrl,
     alternates: {
-      languages: Object.fromEntries(locales.map((l) => [l, `/${l}`])),
+      canonical: `/${lang}`,
+      languages: { ...Object.fromEntries(locales.map((l) => [l, `/${l}`])), "x-default": "/en" },
     },
     openGraph: {
       title: t.title,
