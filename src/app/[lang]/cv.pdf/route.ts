@@ -1,3 +1,6 @@
+// Falso positivo de React Doctor: un route handler corre en el servidor (y este se
+// genera en el build), así que react-pdf nunca viaja al navegador.
+// react-doctor-disable-next-line react-doctor/prefer-dynamic-import
 import { renderToBuffer } from '@react-pdf/renderer';
 import { createElement } from 'react';
 import { hasLocale, locales, type Locale } from '@/i18n/config';

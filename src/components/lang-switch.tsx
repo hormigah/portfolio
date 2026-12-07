@@ -3,11 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { Locale } from '@/i18n/config';
-
-/** Cambia de idioma conservando la página actual (/es/projects/x → /en/projects/x). */
-export function swapLocale(pathname: string, to: Locale) {
-  return pathname.replace(/^\/[^/]+/, `/${to}`);
-}
+import { swapLocale } from '@/i18n/locale-path';
 
 export function LangSwitch({ to, label }: { to: Locale; label: string }) {
   const pathname = usePathname();

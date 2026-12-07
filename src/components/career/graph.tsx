@@ -1,16 +1,5 @@
 import type { Anchor, Graph } from '@/lib/career';
-
-/** Geometría del git graph, en píxeles. */
-export const LANE_GAP = 14;
-export const GRAPH_PAD = 11;
-export const LANES = 6;
-export const GRAPH_WIDTH = GRAPH_PAD * 2 + LANE_GAP * (LANES - 1);
-/** Centro vertical del nodo: coincide con la primera línea del commit. */
-export const NODE_Y = 24;
-export const CURVE_HEIGHT = 26;
-
-export const laneX = (lane: number) => GRAPH_PAD + lane * LANE_GAP;
-export const laneColor = (lane: number) => `var(--lane-${lane})`;
+import { CURVE_HEIGHT, GRAPH_WIDTH, NODE_Y, laneColor, laneX } from './graph-geometry';
 
 const anchorY = (anchor: Anchor): number | string => {
   switch (anchor) {

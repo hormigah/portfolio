@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { laneColor } from '@/components/career/graph';
+import { laneColor } from '@/components/career/graph-geometry';
 import { ProjectName } from '@/components/career/project-name';
 import { Architecture } from '@/components/case-study/architecture';
 import { CaseTechTags } from '@/components/case-study/case-tech-tags';

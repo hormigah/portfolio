@@ -7,7 +7,8 @@ import type { Locale } from '@/i18n/config';
 import { getDictionary } from '@/i18n/dictionaries';
 import type { Row, View } from '@/lib/career';
 import { useExplorer } from './explorer-context';
-import { CURVE_HEIGHT, GRAPH_WIDTH, GraphCell, NODE_Y, laneColor, type NodeShape } from './graph';
+import { GraphCell, type NodeShape } from './graph';
+import { CURVE_HEIGHT, GRAPH_WIDTH, NODE_Y, laneColor } from './graph-geometry';
 import { ProjectName } from './project-name';
 import { ScrollAnt } from './scroll-ant';
 

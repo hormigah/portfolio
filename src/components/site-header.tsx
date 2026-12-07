@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { Ant } from '@/components/ant';
-import { CommandPalette } from '@/components/command-palette';
+import { CommandPalette } from '@/components/command-palette/command-palette';
 import { LangSwitch } from '@/components/lang-switch';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { profile } from '@/content/profile';
