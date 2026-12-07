@@ -5,7 +5,7 @@ import type { Locale } from '@/i18n/config';
 import { getDictionary } from '@/i18n/dictionaries';
 import type { EvolutionRow } from '@/lib/career';
 import { useExplorer } from './explorer-context';
-import { laneColor } from './graph';
+import { laneColor } from './graph-geometry';
 
 type Props = {
   lang: Locale;

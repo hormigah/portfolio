@@ -1,5 +1,5 @@
 import { Fragment } from 'react';
-import { laneColor } from '@/components/career/graph';
+import { laneColor } from '@/components/career/graph-geometry';
 
 type Step = { label: string; note: string; via?: string };
 

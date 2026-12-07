@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { Ant } from '@/components/ant';
-import { laneX } from './graph';
+import { laneX } from './graph-geometry';
 
 const ANT_W = 21;
 const ANT_H = 28;
@@ -14,6 +14,10 @@ const ANT_H = 28;
 export function ScrollAnt() {
   const ref = useRef<HTMLDivElement>(null);
 
+  // Falso positivo de React Doctor: el setTimeout se crea dentro de `update` y la
+  // limpieza lo cancela con clearTimeout(stopTimer), junto al frame, los listeners
+  // y el observer.
+  // react-doctor-disable-next-line react-doctor/effect-needs-cleanup
   useEffect(() => {
     const ant = ref.current;
     const track = ant?.parentElement;
@@ -66,7 +70,7 @@ export function ScrollAnt() {
     <div
       ref={ref}
       aria-hidden
-      className="pointer-events-none absolute top-0 z-10 text-ink will-change-transform"
+      className="pointer-events-none absolute top-0 z-10 text-ink"
       style={{ left: laneX(0) - ANT_W / 2, width: ANT_W, height: ANT_H }}
     >
       <Ant

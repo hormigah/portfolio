@@ -1,3 +1,7 @@
+import 'server-only';
+// Falso positivo de React Doctor: react-pdf solo corre en el servidor, al generar
+// /[lang]/cv.pdf en el build; `server-only` hace fallar el build si llega al cliente.
+// react-doctor-disable-next-line react-doctor/prefer-dynamic-import
 import { Document, Font, Link, Page, StyleSheet, Text, View } from '@react-pdf/renderer';
 import { profile, socialLinks } from '@/content/profile';
 import { pick, type Locale } from '@/i18n/config';

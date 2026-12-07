@@ -3,7 +3,7 @@
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { useCareerNav } from '@/components/career/use-career-nav';
-import { swapLocale } from '@/components/lang-switch';
+import { swapLocale } from '@/i18n/locale-path';
 import type { TechId } from '@/content/tech';
 import type { Locale } from '@/i18n/config';
 import { getDictionary } from '@/i18n/dictionaries';
@@ -61,8 +61,10 @@ export function Terminal({
   const [open, setOpen] = useState(false);
   const [lines, setLines] = useState<Line[]>(() => t.welcome.map((text) => line('out', text)));
   const [input, setInput] = useState('');
-  const [history, setHistory] = useState<string[]>([]);
-  const [cursor, setCursor] = useState<number | null>(null);
+  // Historial de comandos para ↑/↓ y `history`: no se pinta, así que va en refs
+  // y escribir en él no vuelve a renderizar el terminal.
+  const historyRef = useRef<string[]>([]);
+  const cursorRef = useRef<number | null>(null);
 
   const files = Object.keys(data.files);
   const listed = [...DIRS, ...files, 'cv.pdf'];
@@ -185,7 +187,7 @@ export function Terminal({
         setTimeout(() => router.push(swapLocale(pathname, other)), 350);
         return out(t.opening(other.toUpperCase()));
       case 'history':
-        return out(...history.map((h, i) => `${String(i + 1).padStart(4)}  ${h}`));
+        return out(...historyRef.current.map((h, i) => `${String(i + 1).padStart(4)}  ${h}`));
       case 'cd':
         return [err(t.readOnly)];
       case 'sudo':
@@ -207,8 +209,8 @@ export function Terminal({
   const submit = () => {
     const raw = input;
     setInput('');
-    setCursor(null);
-    if (raw.trim()) setHistory((h) => [...h, raw]);
+    cursorRef.current = null;
+    if (raw.trim()) historyRef.current = [...historyRef.current, raw];
     if (raw.trim().toLowerCase() === 'clear') {
       setLines([]);
       return;
@@ -238,19 +240,22 @@ export function Terminal({
     } else if (event.key === 'Tab') {
       event.preventDefault();
       complete();
-    } else if (event.key === 'ArrowUp' && history.length) {
+    } else if (event.key === 'ArrowUp' && historyRef.current.length) {
       event.preventDefault();
+      const history = historyRef.current;
+      const cursor = cursorRef.current;
       const next = cursor === null ? history.length - 1 : Math.max(0, cursor - 1);
-      setCursor(next);
+      cursorRef.current = next;
       setInput(history[next]);
-    } else if (event.key === 'ArrowDown' && cursor !== null) {
+    } else if (event.key === 'ArrowDown' && cursorRef.current !== null) {
       event.preventDefault();
-      const next = cursor + 1;
+      const history = historyRef.current;
+      const next = cursorRef.current + 1;
       if (next >= history.length) {
-        setCursor(null);
+        cursorRef.current = null;
         setInput('');
       } else {
-        setCursor(next);
+        cursorRef.current = next;
         setInput(history[next]);
       }
     } else if (event.key === 'l' && event.ctrlKey) {
@@ -268,6 +273,9 @@ export function Terminal({
   );
 
   return (
+    // Falso positivo de React Doctor: el clic en el <dialog> es un atajo de mouse (cerrar
+    // al tocar el fondo, enfocar el campo). Con teclado: Esc nativo y el botón «esc ×».
+    // react-doctor-disable-next-line react-doctor/no-noninteractive-element-interactions
     <dialog
       ref={dialogRef}
       aria-label={t.label}

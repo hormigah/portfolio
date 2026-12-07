@@ -52,7 +52,9 @@ Las reglas de este archivo valen para cualquier agente (Codex lo lee directament
 
 - Evitar `any` y `unknown` (salvo al validar datos de fuera); preferir inferencia. Si los tipos no están claros, parar y preguntar.
 - Componentes pequeños y de una sola responsabilidad; composición antes que configuración. Sin abstracciones prematuras: algo sube a `src/components` o `src/lib` cuando lo usa un segundo consumidor.
-- Archivos en kebab-case (`command-palette.tsx`); `"use client"` solo donde hay interacción.
+- Archivos en kebab-case (`command-palette.tsx`); `"use client"` solo donde hay interacción. Un componente que crece se divide en una carpeta propia (ver `src/components/command-palette/`: búsqueda pura, hook de datos y piezas de UI).
+- Un archivo de componente solo exporta componentes (y tipos): constantes y funciones van en un módulo aparte (`career/graph-geometry.ts`, `i18n/locale-path.ts`), o Fast Refresh pierde el estado.
+- Un falso positivo de React Doctor se confirma leyendo el código y la receta de la regla (`https://react.doctor/docs/rules/<regla>`), y se suprime solo en esa línea con `// react-doctor-disable-next-line <regla>` (o `{/* … */}` en JSX) más un comentario con el porqué. Nunca se apaga una regla para todo el proyecto.
 - Next 16 conserva las rutas ocultas en el DOM con `<Activity>`: en pruebas de navegador un mismo elemento puede aparecer dos veces. No es un error.
 
 ## Privacidad
