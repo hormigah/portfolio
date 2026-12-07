@@ -5,11 +5,12 @@ import { Contact } from "@/components/contact";
 import { Hero } from "@/components/hero";
 import { PageTransition } from "@/components/page-transition";
 import { TerminalButton } from "@/components/terminal-button";
-import { profile } from "@/content/profile";
+import { profile, socialLinks } from "@/content/profile";
 import { tech, type TechId } from "@/content/tech";
-import { hasLocale } from "@/i18n/config";
+import { hasLocale, pick } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { buildRows, buildSkills, buildStackEvolution, careerFacts } from "@/lib/career";
+import { siteUrl } from "@/lib/site";
 
 const techLabels = Object.fromEntries(
   Object.entries(tech).map(([id, t]) => [id, t.label]),
@@ -24,8 +25,25 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
   const skills = buildSkills(lang);
   const range = { from: careerFacts().firstJob, to: profile.asOfYear };
 
+  // Datos estructurados: quién es y qué perfiles le pertenecen (sameAs).
+  const person = {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name: profile.fullName,
+    alternateName: profile.handle,
+    jobTitle: pick(profile.role, lang),
+    email: `mailto:${profile.email}`,
+    url: `${siteUrl}/${lang}`,
+    address: { "@type": "PostalAddress", addressLocality: "Bogotá", addressCountry: "CO" },
+    sameAs: socialLinks.map((link) => link.url),
+  };
+
   return (
     <main id="contenido">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(person).replace(/</g, "\\u003c") }}
+      />
       <PageTransition>
         <Hero lang={lang} />
 

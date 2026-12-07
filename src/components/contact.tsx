@@ -1,14 +1,10 @@
 import { CopyEmail } from "@/components/copy-email";
-import { profile } from "@/content/profile";
+import { profile, socialLinks } from "@/content/profile";
 import type { Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 
 export function Contact({ lang }: { lang: Locale }) {
   const t = getDictionary(lang).contact;
-  const links = [
-    { label: "LinkedIn", href: profile.links.linkedin },
-    { label: "GitHub", href: profile.links.github },
-  ].filter((l) => l.href);
 
   return (
     <div className="max-w-3xl">
@@ -34,12 +30,12 @@ export function Contact({ lang }: { lang: Locale }) {
       <p className="mt-8 font-mono text-sm">{profile.email}</p>
       <p className="mt-1 font-mono text-xs text-muted">{t.location}</p>
 
-      {links.length > 0 && (
+      {socialLinks.length > 0 && (
         <ul className="mt-6 flex gap-5 text-sm">
-          {links.map((link) => (
-            <li key={link.label}>
+          {socialLinks.map((link) => (
+            <li key={link.id}>
               <a
-                href={link.href}
+                href={link.url}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="underline decoration-rule underline-offset-4 hover:decoration-ink"

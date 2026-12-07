@@ -7,6 +7,7 @@ import { swapLocale } from "@/components/lang-switch";
 import type { TechId } from "@/content/tech";
 import type { Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
+import { socialLinks } from "@/content/profile";
 import { openTerminal } from "@/lib/events";
 import { toggleTheme } from "@/lib/theme-client";
 
@@ -112,6 +113,15 @@ export function CommandPalette({ lang, email, projects, techs }: Props) {
         },
       },
       { id: "email", group: "actions", label: p.writeEmail, keywords: email, run: () => void (location.href = `mailto:${email}`) },
+      ...socialLinks.map(
+        (link): Command => ({
+          id: link.id,
+          group: "actions",
+          label: p.openSocial(link.label),
+          keywords: `${link.display} red social network`,
+          run: () => void window.open(link.url, "_blank", "noopener,noreferrer"),
+        }),
+      ),
     ],
     [p, t.nav, t.terminal.open, projects, techs, lang, other, pathname, email, copied, goTo, showTech, router],
   );
