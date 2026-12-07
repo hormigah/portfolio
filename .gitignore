@@ -34,6 +34,12 @@ yarn-error.log*
 .env*
 !.env.example
 
+# CV fuente: tiene datos personales (teléfono) y nunca se versiona.
+/docs/CV*
+
+# Claude Code: permisos personales de cada máquina
+.claude/settings.local.json
+
 # vercel
 .vercel
 

@@ -1,7 +1,7 @@
-import { CopyEmail } from "@/components/copy-email";
-import { profile, socialLinks } from "@/content/profile";
-import type { Locale } from "@/i18n/config";
-import { getDictionary } from "@/i18n/dictionaries";
+import { CopyEmail } from '@/components/copy-email';
+import { profile, socialLinks } from '@/content/profile';
+import type { Locale } from '@/i18n/config';
+import { getDictionary } from '@/i18n/dictionaries';
 
 export function Contact({ lang }: { lang: Locale }) {
   const t = getDictionary(lang).contact;
@@ -9,10 +9,15 @@ export function Contact({ lang }: { lang: Locale }) {
   return (
     <div className="max-w-3xl">
       <p className="font-mono text-xs text-muted sm:text-sm">
-        <span aria-hidden className="text-accent">$ </span>
+        <span aria-hidden className="text-accent">
+          ${' '}
+        </span>
         {t.command}
       </p>
-      <h2 id="contacto-titulo" className="mt-4 font-mono text-[clamp(2rem,6vw,3.5rem)] leading-none font-semibold tracking-[-0.03em]">
+      <h2
+        id="contacto-titulo"
+        className="mt-4 font-mono text-[clamp(2rem,6vw,3.5rem)] leading-none font-semibold tracking-[-0.03em]"
+      >
         {t.title}
       </h2>
       <p className="mt-6 text-lg leading-relaxed text-muted">{t.body}</p>

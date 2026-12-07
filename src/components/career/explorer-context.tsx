@@ -1,8 +1,8 @@
-"use client";
+'use client';
 
-import { createContext, use, useCallback, useMemo, useState, type ReactNode } from "react";
-import type { TechId } from "@/content/tech";
-import type { View } from "@/lib/career";
+import { createContext, use, useCallback, useMemo, useState, type ReactNode } from 'react';
+import type { TechId } from '@/content/tech';
+import type { View } from '@/lib/career';
 
 type Explorer = {
   view: View;
@@ -22,19 +22,19 @@ const ExplorerContext = createContext<Explorer | null>(null);
  * conserva al navegar entre páginas.
  */
 export function ExplorerProvider({ children }: { children: ReactNode }) {
-  const [view, setView] = useState<View>("companies");
+  const [view, setView] = useState<View>('companies');
   const [tech, setTech] = useState<TechId | null>(null);
 
   const toggleTech = useCallback(
     (id: TechId) => setTech((current) => (current === id ? null : id)),
-    [],
+    []
   );
   const selectTech = useCallback((id: TechId) => setTech(id), []);
   const clearTech = useCallback(() => setTech(null), []);
 
   const value = useMemo(
     () => ({ view, setView, tech, toggleTech, selectTech, clearTech }),
-    [view, tech, toggleTech, selectTech, clearTech],
+    [view, tech, toggleTech, selectTech, clearTech]
   );
 
   return <ExplorerContext value={value}>{children}</ExplorerContext>;
@@ -42,6 +42,6 @@ export function ExplorerProvider({ children }: { children: ReactNode }) {
 
 export function useExplorer() {
   const context = use(ExplorerContext);
-  if (!context) throw new Error("useExplorer debe usarse dentro de <ExplorerProvider>");
+  if (!context) throw new Error('useExplorer debe usarse dentro de <ExplorerProvider>');
   return context;
 }

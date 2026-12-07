@@ -1,17 +1,17 @@
-import Link from "next/link";
-import { Ant } from "@/components/ant";
-import { CommandPalette } from "@/components/command-palette";
-import { LangSwitch } from "@/components/lang-switch";
-import { ThemeToggle } from "@/components/theme-toggle";
-import { profile } from "@/content/profile";
-import { tech, type TechId } from "@/content/tech";
-import type { Locale } from "@/i18n/config";
-import { getDictionary } from "@/i18n/dictionaries";
-import { buildSkills, projectIndex } from "@/lib/career";
+import Link from 'next/link';
+import { Ant } from '@/components/ant';
+import { CommandPalette } from '@/components/command-palette';
+import { LangSwitch } from '@/components/lang-switch';
+import { ThemeToggle } from '@/components/theme-toggle';
+import { profile } from '@/content/profile';
+import { tech, type TechId } from '@/content/tech';
+import type { Locale } from '@/i18n/config';
+import { getDictionary } from '@/i18n/dictionaries';
+import { buildSkills, projectIndex } from '@/lib/career';
 
 export function SiteHeader({ lang }: { lang: Locale }) {
   const t = getDictionary(lang);
-  const other: Locale = lang === "es" ? "en" : "es";
+  const other: Locale = lang === 'es' ? 'en' : 'es';
 
   const projects = projectIndex().map(({ project, company }) => ({
     id: project.id,
@@ -27,7 +27,7 @@ export function SiteHeader({ lang }: { lang: Locale }) {
     <header
       className="sticky top-0 z-40 border-b border-rule bg-paper/85 backdrop-blur-md"
       // El header no se mueve durante las transiciones entre páginas.
-      style={{ viewTransitionName: "site-header" }}
+      style={{ viewTransitionName: 'site-header' }}
     >
       <a
         href="#contenido"
@@ -38,7 +38,7 @@ export function SiteHeader({ lang }: { lang: Locale }) {
       <nav className="mx-auto flex h-14 max-w-6xl items-center gap-2 px-5 sm:gap-3 sm:px-8">
         <Link
           href={`/${lang}`}
-          transitionTypes={["nav-back"]}
+          transitionTypes={['nav-back']}
           className="mr-auto flex items-center gap-2 font-mono text-sm font-semibold"
         >
           <Ant className="h-5 w-4" rotate={90} />

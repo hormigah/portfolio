@@ -1,61 +1,87 @@
-"use client";
+'use client';
 
-import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
-import { useCareerNav } from "@/components/career/use-career-nav";
-import { swapLocale } from "@/components/lang-switch";
-import type { TechId } from "@/content/tech";
-import type { Locale } from "@/i18n/config";
-import { getDictionary } from "@/i18n/dictionaries";
-import { OPEN_TERMINAL } from "@/lib/events";
-import type { TerminalData } from "@/lib/terminal";
-import { toggleTheme } from "@/lib/theme-client";
+import { usePathname, useRouter } from 'next/navigation';
+import { useEffect, useRef, useState } from 'react';
+import { useCareerNav } from '@/components/career/use-career-nav';
+import { swapLocale } from '@/components/lang-switch';
+import type { TechId } from '@/content/tech';
+import type { Locale } from '@/i18n/config';
+import { getDictionary } from '@/i18n/dictionaries';
+import { OPEN_TERMINAL } from '@/lib/events';
+import type { TerminalData } from '@/lib/terminal';
+import { toggleTheme } from '@/lib/theme-client';
 
-type Line = { id: number; kind: "input" | "out" | "error"; text: string };
+type Line = { id: number; kind: 'input' | 'out' | 'error'; text: string };
 
-const COMMANDS = ["help", "whoami", "ls", "cat", "open", "git", "grep", "theme", "lang", "clear", "history", "exit", "sudo"];
-const DIRS = ["experience/", "projects/"];
+const COMMANDS = [
+  'help',
+  'whoami',
+  'ls',
+  'cat',
+  'open',
+  'git',
+  'grep',
+  'theme',
+  'lang',
+  'clear',
+  'history',
+  'exit',
+  'sudo',
+];
+const DIRS = ['experience/', 'projects/'];
 
 /** Quita "~/" y "./" del inicio y normaliza mayúsculas. */
-const cleanPath = (raw: string) => raw.trim().replace(/^~?\.?\//, "").toLowerCase();
+const cleanPath = (raw: string) =>
+  raw
+    .trim()
+    .replace(/^~?\.?\//, '')
+    .toLowerCase();
 
 let lineId = 0;
-const line = (kind: Line["kind"], text: string): Line => ({ id: ++lineId, kind, text });
+const line = (kind: Line['kind'], text: string): Line => ({ id: ++lineId, kind, text });
 
-export function Terminal({ lang, data, email }: { lang: Locale; data: TerminalData; email: string }) {
+export function Terminal({
+  lang,
+  data,
+  email,
+}: {
+  lang: Locale;
+  data: TerminalData;
+  email: string;
+}) {
   const t = getDictionary(lang).terminal;
   const router = useRouter();
   const pathname = usePathname();
   const { showTech } = useCareerNav(lang);
-  const other: Locale = lang === "es" ? "en" : "es";
+  const other: Locale = lang === 'es' ? 'en' : 'es';
 
   const dialogRef = useRef<HTMLDialogElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
-  const [lines, setLines] = useState<Line[]>(() => t.welcome.map((text) => line("out", text)));
-  const [input, setInput] = useState("");
+  const [lines, setLines] = useState<Line[]>(() => t.welcome.map((text) => line('out', text)));
+  const [input, setInput] = useState('');
   const [history, setHistory] = useState<string[]>([]);
   const [cursor, setCursor] = useState<number | null>(null);
 
   const files = Object.keys(data.files);
-  const listed = [...DIRS, ...files, "cv.pdf"];
+  const listed = [...DIRS, ...files, 'cv.pdf'];
   // Las redes se abren con `open` y se autocompletan, pero no son archivos de `ls`.
   const allPaths = [...listed, ...data.social.map((link) => link.id)];
 
   // Abrir con Ctrl+` o desde la paleta / el pie de página.
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.ctrlKey && event.code === "Backquote") {
+      if (event.ctrlKey && event.code === 'Backquote') {
         event.preventDefault();
         setOpen((value) => !value);
       }
     };
     const onOpen = () => setOpen(true);
-    window.addEventListener("keydown", onKey);
+    window.addEventListener('keydown', onKey);
     window.addEventListener(OPEN_TERMINAL, onOpen);
     return () => {
-      window.removeEventListener("keydown", onKey);
+      window.removeEventListener('keydown', onKey);
       window.removeEventListener(OPEN_TERMINAL, onOpen);
     };
   }, []);
@@ -72,70 +98,79 @@ export function Terminal({ lang, data, email }: { lang: Locale; data: TerminalDa
   }, [open]);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ block: "end" });
+    bottomRef.current?.scrollIntoView({ block: 'end' });
   }, [lines]);
 
   const print = (...out: Line[]) => setLines((current) => [...current, ...out]);
-  const out = (...texts: string[]) => texts.map((text) => line("out", text));
-  const err = (text: string) => line("error", text);
+  const out = (...texts: string[]) => texts.map((text) => line('out', text));
+  const err = (text: string) => line('error', text);
 
   /** Ejecuta un comando y devuelve lo que imprime. */
   const run = (raw: string): Line[] => {
-    const [cmd = "", ...rest] = raw.trim().split(/\s+/);
-    const arg = rest.join(" ");
+    const [cmd = '', ...rest] = raw.trim().split(/\s+/);
+    const arg = rest.join(' ');
     const path = cleanPath(arg);
 
     switch (cmd.toLowerCase()) {
-      case "":
+      case '':
         return [];
-      case "help":
+      case 'help':
         return out(...t.help);
-      case "whoami":
+      case 'whoami':
         return out(...data.whoami);
-      case "ls": {
-        if (!path) return out(listed.filter((p) => !p.includes("/") || p.endsWith("/")).join("   "));
-        if (path.startsWith("experience")) return out(...data.experience.map((f) => `${f.name.padEnd(26)} ${f.title}`));
-        if (path.startsWith("projects")) return out(...data.projects.map((f) => `${f.name.padEnd(26)} ${f.title}`));
-        return [err(t.noFile("ls", arg))];
+      case 'ls': {
+        if (!path)
+          return out(listed.filter((p) => !p.includes('/') || p.endsWith('/')).join('   '));
+        if (path.startsWith('experience'))
+          return out(...data.experience.map((f) => `${f.name.padEnd(26)} ${f.title}`));
+        if (path.startsWith('projects'))
+          return out(...data.projects.map((f) => `${f.name.padEnd(26)} ${f.title}`));
+        return [err(t.noFile('ls', arg))];
       }
-      case "cat": {
-        if (!path) return [err(t.missingArg("cat <archivo>"))];
-        if (path === "cv.pdf") return [err(t.binary)];
-        if (DIRS.some((d) => d.startsWith(path.replace(/\/$/, "")))) return [err(t.isDir(arg))];
+      case 'cat': {
+        if (!path) return [err(t.missingArg('cat <archivo>'))];
+        if (path === 'cv.pdf') return [err(t.binary)];
+        if (DIRS.some((d) => d.startsWith(path.replace(/\/$/, '')))) return [err(t.isDir(arg))];
         const file = data.files[path];
-        return file ? out(...file) : [err(t.noFile("cat", arg))];
+        return file ? out(...file) : [err(t.noFile('cat', arg))];
       }
-      case "open": {
-        if (!path) return [err(t.missingArg("open <archivo>"))];
-        if (path === "cv.pdf") {
-          const link = document.createElement("a");
+      case 'open': {
+        if (!path) return [err(t.missingArg('open <archivo>'))];
+        if (path === 'cv.pdf') {
+          const link = document.createElement('a');
           link.href = `/${lang}/cv.pdf`;
           link.download = `Wilder-Villarraga-CV-${lang}.pdf`;
           link.click();
-          return out(t.opening("cv.pdf"));
+          return out(t.opening('cv.pdf'));
         }
         const social = data.social.find((link) => link.id === path);
         if (social) {
-          window.open(social.url, "_blank", "noopener,noreferrer");
+          window.open(social.url, '_blank', 'noopener,noreferrer');
           return out(t.opening(social.label));
         }
-        const id = path.replace(/^projects\//, "").replace(/\.md$/, "");
+        const id = path.replace(/^projects\//, '').replace(/\.md$/, '');
         const project = data.projects.find((p) => p.id === id || p.title.toLowerCase() === id);
-        if (!project) return [err(t.noFile("open", arg))];
+        if (!project) return [err(t.noFile('open', arg))];
         setTimeout(() => {
           setOpen(false);
-          router.push(`/${lang}/projects/${project.id}`, { transitionTypes: ["nav-forward"] });
+          router.push(`/${lang}/projects/${project.id}`, { transitionTypes: ['nav-forward'] });
         }, 350);
         return out(t.opening(project.title));
       }
-      case "git":
-        if (rest[0] === "log") return out(...data.gitLog);
-        if (rest[0] === "branch") return out(...data.branches.map((b) => (b === "main" ? `* ${b}` : `  ${b}`)));
+      case 'git':
+        if (rest[0] === 'log') return out(...data.gitLog);
+        if (rest[0] === 'branch')
+          return out(...data.branches.map((b) => (b === 'main' ? `* ${b}` : `  ${b}`)));
         return [err(t.gitUsage)];
-      case "grep": {
-        if (!arg) return [err(t.missingArg("grep <tecnología>"))];
-        const query = arg.toLowerCase().replace(/[^a-z0-9.+#]/g, "");
-        const match = data.techs.find((tech) => tech.label.toLowerCase().replace(/[^a-z0-9.+#]/g, "").startsWith(query));
+      case 'grep': {
+        if (!arg) return [err(t.missingArg('grep <tecnología>'))];
+        const query = arg.toLowerCase().replace(/[^a-z0-9.+#]/g, '');
+        const match = data.techs.find((tech) =>
+          tech.label
+            .toLowerCase()
+            .replace(/[^a-z0-9.+#]/g, '')
+            .startsWith(query)
+        );
         if (!match) return [err(t.grepNone(arg))];
         setTimeout(() => {
           setOpen(false);
@@ -143,26 +178,26 @@ export function Terminal({ lang, data, email }: { lang: Locale; data: TerminalDa
         }, 350);
         return out(t.grepOk(match.label));
       }
-      case "theme":
+      case 'theme':
         toggleTheme();
         return out(t.themeDone);
-      case "lang":
+      case 'lang':
         setTimeout(() => router.push(swapLocale(pathname, other)), 350);
         return out(t.opening(other.toUpperCase()));
-      case "history":
+      case 'history':
         return out(...history.map((h, i) => `${String(i + 1).padStart(4)}  ${h}`));
-      case "cd":
+      case 'cd':
         return [err(t.readOnly)];
-      case "sudo":
-        if (arg === "hire-me") {
+      case 'sudo':
+        if (arg === 'hire-me') {
           setTimeout(() => (location.href = `mailto:${email}`), 900);
           return out(...t.sudoHire);
         }
         return [err(t.sudoDenied)];
-      case "exit":
+      case 'exit':
         setOpen(false);
         return [];
-      case "clear":
+      case 'clear':
         return [];
       default:
         return [err(t.notFound(cmd))];
@@ -171,54 +206,54 @@ export function Terminal({ lang, data, email }: { lang: Locale; data: TerminalDa
 
   const submit = () => {
     const raw = input;
-    setInput("");
+    setInput('');
     setCursor(null);
     if (raw.trim()) setHistory((h) => [...h, raw]);
-    if (raw.trim().toLowerCase() === "clear") {
+    if (raw.trim().toLowerCase() === 'clear') {
       setLines([]);
       return;
     }
-    print(line("input", raw), ...run(raw));
+    print(line('input', raw), ...run(raw));
   };
 
   const complete = () => {
-    const hasSpace = input.includes(" ");
+    const hasSpace = input.includes(' ');
     if (!hasSpace) {
       const matches = COMMANDS.filter((c) => c.startsWith(input.toLowerCase()));
       if (matches.length === 1) setInput(`${matches[0]} `);
-      else if (matches.length > 1) print(line("input", input), ...out(matches.join("   ")));
+      else if (matches.length > 1) print(line('input', input), ...out(matches.join('   ')));
       return;
     }
-    const [cmd, ...rest] = input.split(" ");
-    const partial = cleanPath(rest.join(" "));
+    const [cmd, ...rest] = input.split(' ');
+    const partial = cleanPath(rest.join(' '));
     const matches = allPaths.filter((p) => p.startsWith(partial));
     if (matches.length === 1) setInput(`${cmd} ${matches[0]}`);
-    else if (matches.length > 1) print(line("input", input), ...out(matches.join("   ")));
+    else if (matches.length > 1) print(line('input', input), ...out(matches.join('   ')));
   };
 
   const onKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === "Enter") {
+    if (event.key === 'Enter') {
       event.preventDefault();
       submit();
-    } else if (event.key === "Tab") {
+    } else if (event.key === 'Tab') {
       event.preventDefault();
       complete();
-    } else if (event.key === "ArrowUp" && history.length) {
+    } else if (event.key === 'ArrowUp' && history.length) {
       event.preventDefault();
       const next = cursor === null ? history.length - 1 : Math.max(0, cursor - 1);
       setCursor(next);
       setInput(history[next]);
-    } else if (event.key === "ArrowDown" && cursor !== null) {
+    } else if (event.key === 'ArrowDown' && cursor !== null) {
       event.preventDefault();
       const next = cursor + 1;
       if (next >= history.length) {
         setCursor(null);
-        setInput("");
+        setInput('');
       } else {
         setCursor(next);
         setInput(history[next]);
       }
-    } else if (event.key === "l" && event.ctrlKey) {
+    } else if (event.key === 'l' && event.ctrlKey) {
       event.preventDefault();
       setLines([]);
     }
@@ -226,7 +261,7 @@ export function Terminal({ lang, data, email }: { lang: Locale; data: TerminalDa
 
   const prompt = (
     <span aria-hidden className="shrink-0 select-none">
-      <span className="text-[#1aa9a1]">{lang === "es" ? "visitante" : "visitor"}@hormigah</span>
+      <span className="text-[#1aa9a1]">{lang === 'es' ? 'visitante' : 'visitor'}@hormigah</span>
       <span className="text-[#7088ff]">:~</span>
       <span className="text-[#98a1af]">$ </span>
     </span>
@@ -261,15 +296,15 @@ export function Terminal({ lang, data, email }: { lang: Locale; data: TerminalDa
           {lines.map((l) => (
             <div
               key={l.id}
-              className={`whitespace-pre-wrap break-words ${l.kind === "error" ? "text-[#ec5d8c]" : ""}`}
+              className={`whitespace-pre-wrap break-words ${l.kind === 'error' ? 'text-[#ec5d8c]' : ''}`}
             >
-              {l.kind === "input" ? (
+              {l.kind === 'input' ? (
                 <>
                   {prompt}
                   {l.text}
                 </>
               ) : (
-                l.text || " "
+                l.text || ' '
               )}
             </div>
           ))}

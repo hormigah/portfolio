@@ -1,0 +1,54 @@
+name: CI
+
+# Validación de calidad en cada PR a main. Vercel despliega por su cuenta
+# (preview en cada PR, producción en main); este workflow no despliega.
+# El sitio es estático y no necesita variables de entorno, así que aquí sí
+# se compila: un PR en verde es un PR que Vercel puede publicar.
+#
+# Recomendado: marcar el job "Lint · Format · Types · Build" como required
+# status check en la protección de la rama main.
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+# Cancela ejecuciones anteriores del mismo PR para ahorrar minutos.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: Lint · Format · Types · Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: package.json
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Format check
+        run: pnpm format:check
+
+      - name: Type check
+        run: pnpm type-check
+
+      - name: Build
+        run: pnpm build

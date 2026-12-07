@@ -1,0 +1,54 @@
+name: Release
+
+# Paso a producción = push/merge a main. En cada push a main se lee la versión
+# de package.json y, si el tag vX.Y.Z aún no existe, se crea el tag + un GitHub
+# Release en ese commit. Es idempotente: si no subiste la versión, no hace nada.
+#
+# Flujo: sube "version" en package.json (en el PR hacia main) → mergea a main →
+# se publica el tag y el Release automáticamente. Guía: docs/publicar.md.
+
+on:
+  push:
+    branches: [main]
+
+# Necesario para crear tags y releases con el GITHUB_TOKEN.
+permissions:
+  contents: write
+
+concurrency:
+  group: release-main
+  cancel-in-progress: false
+
+jobs:
+  tag:
+    name: Tag & Release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # trae el historial y los tags para poder comprobarlos
+
+      - name: Read version from package.json
+        id: pkg
+        run: echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+
+      - name: Check if tag already exists
+        id: check
+        run: |
+          if git rev-parse "v${{ steps.pkg.outputs.version }}" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "El tag v${{ steps.pkg.outputs.version }} ya existe; no se crea nada."
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Create tag and GitHub Release
+        if: steps.check.outputs.exists == 'false'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "v${{ steps.pkg.outputs.version }}" \
+            --target "${{ github.sha }}" \
+            --title "v${{ steps.pkg.outputs.version }}" \
+            --generate-notes

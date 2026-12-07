@@ -1,16 +1,22 @@
-import { companies, milestones, roles, type Role, type YearMonth } from "@/content/experience";
-import { profile } from "@/content/profile";
-import { tech, techCategories, type TechCategory, type TechId, type TechLevel } from "@/content/tech";
-import { pick, type Locale, type Localized } from "@/i18n/config";
+import { companies, milestones, roles, type Role, type YearMonth } from '@/content/experience';
+import { profile } from '@/content/profile';
+import {
+  tech,
+  techCategories,
+  type TechCategory,
+  type TechId,
+  type TechLevel,
+} from '@/content/tech';
+import { pick, type Locale, type Localized } from '@/i18n/config';
 
 /* ------------------------------------------------------------------ */
 /* Tipos que viajan al cliente (todo serializable y ya traducido)      */
 /* ------------------------------------------------------------------ */
 
-export type View = "companies" | "projects";
+export type View = 'companies' | 'projects';
 
 /** Dónde empieza o termina un tramo vertical dentro de una fila. */
-export type Anchor = "top" | "node" | "curve" | "bottom";
+export type Anchor = 'top' | 'node' | 'curve' | 'bottom';
 
 export type Segment = { lane: number; from: Anchor; to: Anchor };
 
@@ -21,17 +27,17 @@ export type Graph = { node: number; segments: Segment[]; curve?: Curve };
 
 type RowBase = { id: string; hash: string; graph: Graph; tech: TechId[] };
 
-export type HeadRow = RowBase & { kind: "head" };
+export type HeadRow = RowBase & { kind: 'head' };
 
 export type MergeRow = RowBase & {
-  kind: "merge";
+  kind: 'merge';
   branch: string;
   lane: number;
   date: string;
 };
 
 export type RoleRow = RowBase & {
-  kind: "role";
+  kind: 'role';
   branch: string;
   lane: number;
   company: string;
@@ -47,14 +53,14 @@ export type RoleRow = RowBase & {
 };
 
 export type BranchRow = RowBase & {
-  kind: "branch";
+  kind: 'branch';
   branch: string;
   lane: number;
   date: string;
 };
 
 export type ProjectRow = RowBase & {
-  kind: "project";
+  kind: 'project';
   branch: string;
   lane: number;
   name: string;
@@ -63,7 +69,7 @@ export type ProjectRow = RowBase & {
 };
 
 export type TagRow = RowBase & {
-  kind: "tag";
+  kind: 'tag';
   tag: string;
   title: string;
   place: string;
@@ -90,12 +96,12 @@ export type SkillGroup = {
 /* ------------------------------------------------------------------ */
 
 const MONTHS: Record<Locale, string[]> = {
-  es: ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"],
-  en: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+  es: ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'],
+  en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
 };
 
 const parse = (date: YearMonth) => {
-  const [y, m] = date.split("-").map(Number);
+  const [y, m] = date.split('-').map(Number);
   return { y, m };
 };
 
@@ -114,14 +120,14 @@ const formatDuration = (months: number, lang: Locale) => {
   const y = Math.floor(months / 12);
   const m = months % 12;
   const parts: string[] = [];
-  if (lang === "es") {
-    if (y) parts.push(`${y} ${y === 1 ? "año" : "años"}`);
-    if (m) parts.push(`${m} ${m === 1 ? "mes" : "meses"}`);
+  if (lang === 'es') {
+    if (y) parts.push(`${y} ${y === 1 ? 'año' : 'años'}`);
+    if (m) parts.push(`${m} ${m === 1 ? 'mes' : 'meses'}`);
   } else {
-    if (y) parts.push(`${y} ${y === 1 ? "yr" : "yrs"}`);
-    if (m) parts.push(`${m} ${m === 1 ? "mo" : "mos"}`);
+    if (y) parts.push(`${y} ${y === 1 ? 'yr' : 'yrs'}`);
+    if (m) parts.push(`${m} ${m === 1 ? 'mo' : 'mos'}`);
   }
-  return parts.join(" ");
+  return parts.join(' ');
 };
 
 /** Hash corto y estable (djb2), con pinta de hash de commit. */
@@ -130,7 +136,7 @@ const shortHash = (input: string) => {
   for (let i = 0; i < input.length; i++) h = ((h << 5) + h + input.charCodeAt(i)) >>> 0;
   let h2 = 52711;
   for (let i = input.length - 1; i >= 0; i--) h2 = ((h2 << 5) + h2 + input.charCodeAt(i)) >>> 0;
-  return (h.toString(16) + h2.toString(16)).padStart(14, "0").slice(0, 7);
+  return (h.toString(16) + h2.toString(16)).padStart(14, '0').slice(0, 7);
 };
 
 /** Clave de orden: más reciente primero. */
@@ -144,12 +150,12 @@ const sortKey = (date: YearMonth, priority: number) => {
 /* ------------------------------------------------------------------ */
 
 type Draft =
-  | { key: number; row: Omit<HeadRow, "graph"> }
-  | { key: number; row: Omit<MergeRow, "graph">; roleId: string }
-  | { key: number; row: Omit<RoleRow, "graph">; roleId: string }
-  | { key: number; row: Omit<BranchRow, "graph">; roleId: string }
-  | { key: number; row: Omit<ProjectRow, "graph"> }
-  | { key: number; row: Omit<TagRow, "graph"> };
+  | { key: number; row: Omit<HeadRow, 'graph'> }
+  | { key: number; row: Omit<MergeRow, 'graph'>; roleId: string }
+  | { key: number; row: Omit<RoleRow, 'graph'>; roleId: string }
+  | { key: number; row: Omit<BranchRow, 'graph'>; roleId: string }
+  | { key: number; row: Omit<ProjectRow, 'graph'> }
+  | { key: number; row: Omit<TagRow, 'graph'> };
 
 const roleDrafts = (role: Role, view: View, lang: Locale): Draft[] => {
   const company = companies[role.company];
@@ -158,13 +164,13 @@ const roleDrafts = (role: Role, view: View, lang: Locale): Draft[] => {
   // Dentro de un mismo mes, el inicio de un rol (prioridad 8) va por encima del
   // cierre del anterior (6), así las ramas no se solapan cuando un trabajo
   // termina el mismo mes en que empieza el siguiente.
-  const showProjects = view === "projects" && role.projects.length > 0;
+  const showProjects = view === 'projects' && role.projects.length > 0;
 
   drafts.push({
     key: sortKey(role.end, 6),
     roleId: role.id,
     row: {
-      kind: "merge",
+      kind: 'merge',
       id: `${role.id}-merge`,
       hash: shortHash(`${role.id}-merge`),
       branch: company.branch,
@@ -178,7 +184,7 @@ const roleDrafts = (role: Role, view: View, lang: Locale): Draft[] => {
     key: sortKey(role.end, 5.5),
     roleId: role.id,
     row: {
-      kind: "role",
+      kind: 'role',
       id: role.id,
       hash: shortHash(role.id),
       branch: company.branch,
@@ -200,7 +206,7 @@ const roleDrafts = (role: Role, view: View, lang: Locale): Draft[] => {
       drafts.push({
         key: sortKey(role.end, 5) - (index + 1) / 100,
         row: {
-          kind: "project",
+          kind: 'project',
           id: project.id,
           hash: shortHash(project.id),
           branch: company.branch,
@@ -218,7 +224,7 @@ const roleDrafts = (role: Role, view: View, lang: Locale): Draft[] => {
     key: sortKey(role.start, 8),
     roleId: role.id,
     row: {
-      kind: "branch",
+      kind: 'branch',
       id: `${role.id}-branch`,
       hash: shortHash(`${role.id}-branch`),
       branch: company.branch,
@@ -233,23 +239,24 @@ const roleDrafts = (role: Role, view: View, lang: Locale): Draft[] => {
 
 export function buildRows(view: View, lang: Locale): Row[] {
   const drafts: Draft[] = [
-    { key: Number.MAX_SAFE_INTEGER, row: { kind: "head", id: "head", hash: shortHash("HEAD"), tech: [] } },
+    {
+      key: Number.MAX_SAFE_INTEGER,
+      row: { kind: 'head', id: 'head', hash: shortHash('HEAD'), tech: [] },
+    },
     ...roles.flatMap((role) => roleDrafts(role, view, lang)),
-    ...milestones.map(
-      (m): Draft => ({
-        key: sortKey(m.date, 7),
-        row: {
-          kind: "tag",
-          id: m.id,
-          hash: shortHash(m.id),
-          tag: m.tag,
-          title: pick(m.title, lang),
-          place: m.place,
-          year: String(parse(m.date).y),
-          tech: [],
-        },
-      }),
-    ),
+    ...milestones.map((m): Draft => ({
+      key: sortKey(m.date, 7),
+      row: {
+        kind: 'tag',
+        id: m.id,
+        hash: shortHash(m.id),
+        tag: m.tag,
+        title: pick(m.title, lang),
+        place: m.place,
+        year: String(parse(m.date).y),
+        tech: [],
+      },
+    })),
   ];
 
   drafts.sort((a, b) => b.key - a.key);
@@ -257,7 +264,7 @@ export function buildRows(view: View, lang: Locale): Row[] {
   // Tramos de cada rama: desde su merge (arriba) hasta su inicio (abajo).
   const spans = new Map<string, { lane: number; top: number; bottom: number }>();
   drafts.forEach((draft, index) => {
-    if (!("roleId" in draft)) return;
+    if (!('roleId' in draft)) return;
     const span = spans.get(draft.roleId) ?? { lane: 0, top: index, bottom: index };
     span.lane = draft.row.lane;
     span.top = Math.min(span.top, index);
@@ -272,31 +279,39 @@ export function buildRows(view: View, lang: Locale): Row[] {
     const segments: Segment[] = [
       {
         lane: 0,
-        from: index === 0 ? "node" : "top",
-        to: index === last ? "node" : "bottom",
+        from: index === 0 ? 'node' : 'top',
+        to: index === last ? 'node' : 'bottom',
       },
     ];
 
     for (const span of spans.values()) {
       if (index > span.top && index < span.bottom) {
-        segments.push({ lane: span.lane, from: "top", to: "bottom" });
+        segments.push({ lane: span.lane, from: 'top', to: 'bottom' });
       } else if (index === span.top) {
-        segments.push({ lane: span.lane, from: "curve", to: "bottom" });
+        segments.push({ lane: span.lane, from: 'curve', to: 'bottom' });
       } else if (index === span.bottom) {
-        segments.push({ lane: span.lane, from: "top", to: "node" });
+        segments.push({ lane: span.lane, from: 'top', to: 'node' });
       }
     }
 
     let graph: Graph;
     switch (row.kind) {
-      case "merge":
-        graph = { node: 0, segments, curve: { fromLane: 0, toLane: row.lane, colorLane: row.lane } };
+      case 'merge':
+        graph = {
+          node: 0,
+          segments,
+          curve: { fromLane: 0, toLane: row.lane, colorLane: row.lane },
+        };
         break;
-      case "branch":
-        graph = { node: row.lane, segments, curve: { fromLane: row.lane, toLane: 0, colorLane: row.lane } };
+      case 'branch':
+        graph = {
+          node: row.lane,
+          segments,
+          curve: { fromLane: row.lane, toLane: 0, colorLane: row.lane },
+        };
         break;
-      case "role":
-      case "project":
+      case 'role':
+      case 'project':
         graph = { node: row.lane, segments };
         break;
       default:
@@ -348,7 +363,7 @@ export function buildSkills(lang: Locale): SkillGroup[] {
       .sort(
         (a, b) =>
           (a.level ? levelRank[a.level] : 3) - (b.level ? levelRank[b.level] : 3) ||
-          a.since - b.since,
+          a.since - b.since
       ),
   }));
 }
@@ -357,14 +372,14 @@ export function buildSkills(lang: Locale): SkillGroup[] {
 export function careerFacts() {
   const firstJob = Math.min(...roles.map((r) => parse(r.start).y));
   const companyCount = new Set(roles.map((r) => r.company)).size;
-  const skills = buildSkills("en").flatMap((g) => g.items);
+  const skills = buildSkills('en').flatMap((g) => g.items);
   const sinceOf = (id: TechId) => skills.find((s) => s.id === id)?.since;
   return {
     firstJob,
     roles: roles.length,
     companies: companyCount,
-    reactSince: sinceOf("react"),
-    drupalSince: sinceOf("drupal"),
+    reactSince: sinceOf('react'),
+    drupalSince: sinceOf('drupal'),
   };
 }
 
@@ -373,12 +388,12 @@ export function careerFacts() {
 /* ------------------------------------------------------------------ */
 
 const localize = (value: string | Localized, lang: Locale) =>
-  typeof value === "string" ? value : pick(value, lang);
+  typeof value === 'string' ? value : pick(value, lang);
 
 /** Todos los proyectos, del más reciente al más antiguo. */
 export function projectIndex() {
   return roles.flatMap((role) =>
-    role.projects.map((project) => ({ project, role, company: companies[role.company] })),
+    role.projects.map((project) => ({ project, role, company: companies[role.company] }))
   );
 }
 
@@ -504,7 +519,12 @@ export function buildStackEvolution(lang: Locale) {
     const company = companies[role.company];
     const used = new Set<TechId>([...role.tech, ...role.projects.flatMap((p) => p.tech)]);
     for (const id of used) {
-      const row = rows.get(id) ?? { id, label: tech[id].label, since: parse(role.start).y, segments: [] };
+      const row = rows.get(id) ?? {
+        id,
+        label: tech[id].label,
+        since: parse(role.start).y,
+        segments: [],
+      };
       row.segments.push({
         roleId: role.id,
         company: company.name,
@@ -519,7 +539,7 @@ export function buildStackEvolution(lang: Locale) {
   }
 
   const sorted = [...rows.values()].sort(
-    (a, b) => a.segments[0].from - b.segments[0].from || b.segments.length - a.segments.length,
+    (a, b) => a.segments[0].from - b.segments[0].from || b.segments.length - a.segments.length
   );
   const from = Math.floor(Math.min(...sorted.map((r) => r.segments[0].from)));
   const to = Math.max(...roles.map((r) => toYear(r.end)));

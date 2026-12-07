@@ -1,4 +1,4 @@
-import { ViewTransition, type ReactNode } from "react";
+import { ViewTransition, type ReactNode } from 'react';
 
 /**
  * El nombre de un proyecto. Al navegar entre el historial y el caso de estudio,

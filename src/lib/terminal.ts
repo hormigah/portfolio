@@ -1,9 +1,9 @@
-import { companies } from "@/content/experience";
-import { profile, socialLinks } from "@/content/profile";
-import { tech as techCatalog } from "@/content/tech";
-import { pick, type Locale } from "@/i18n/config";
-import { getDictionary } from "@/i18n/dictionaries";
-import { buildCaseStudy, buildCv, buildRows, buildSkills, projectIndex } from "@/lib/career";
+import { companies } from '@/content/experience';
+import { profile, socialLinks } from '@/content/profile';
+import { tech as techCatalog } from '@/content/tech';
+import { pick, type Locale } from '@/i18n/config';
+import { getDictionary } from '@/i18n/dictionaries';
+import { buildCaseStudy, buildCv, buildRows, buildSkills, projectIndex } from '@/lib/career';
 
 /**
  * "Sistema de archivos" de solo lectura del modo terminal, armado con los
@@ -19,11 +19,13 @@ export function buildTerminalData(lang: Locale) {
     files[`experience/${name}`] = [
       `# ${role.title} · ${role.company}`,
       `${role.period} (${role.duration}) · ${role.city}`,
-      "",
+      '',
       ...role.highlights.map((h) => `- ${h}`),
-      "",
-      ...(role.projects.length ? [`${t.cv.projects}: ${role.projects.map((p) => p.name).join(", ")}`] : []),
-      `stack: ${role.tech.join(", ")}`,
+      '',
+      ...(role.projects.length
+        ? [`${t.cv.projects}: ${role.projects.map((p) => p.name).join(', ')}`]
+        : []),
+      `stack: ${role.tech.join(', ')}`,
     ];
     return { name, title: `${role.title} · ${role.company} (${role.period})` };
   });
@@ -34,42 +36,44 @@ export function buildTerminalData(lang: Locale) {
     files[`projects/${name}`] = [
       `# ${data.name}`,
       data.summary,
-      "",
+      '',
       `${data.roleTitle} · ${data.company} (${data.period})`,
       ...(data.url ? [data.url] : []),
-      ...(data.tech.length ? [`stack: ${data.tech.map((id) => techCatalog[id].label).join(", ")}`] : []),
-      "",
+      ...(data.tech.length
+        ? [`stack: ${data.tech.map((id) => techCatalog[id].label).join(', ')}`]
+        : []),
+      '',
       `→ open projects/${name}`,
     ];
     return { name, id: project.id, title: data.name };
   });
 
-  files["stack.txt"] = buildSkills(lang).flatMap((group) => [
+  files['stack.txt'] = buildSkills(lang).flatMap((group) => [
     `${group.label}:`,
-    `  ${group.items.map((item) => `${item.label} (${t.stack.since(item.since)})`).join(", ")}`,
+    `  ${group.items.map((item) => `${item.label} (${t.stack.since(item.since)})`).join(', ')}`,
   ]);
 
-  files["contact.txt"] = [
+  files['contact.txt'] = [
     profile.email,
     ...socialLinks.map((link) => `${link.label.padEnd(9)} ${link.url}`),
     t.contact.location,
-    "",
+    '',
     `→ open linkedin · open github · sudo hire-me`,
   ];
 
-  const gitLog = buildRows("companies", lang).map((row) => {
+  const gitLog = buildRows('companies', lang).map((row) => {
     switch (row.kind) {
-      case "head":
+      case 'head':
         return `${row.hash} (HEAD -> main) ${t.history.head}`;
-      case "merge":
+      case 'merge':
         return `${row.hash} ${t.history.merge(row.branch)}`;
-      case "branch":
+      case 'branch':
         return `${row.hash} checkout -b ${row.branch}`;
-      case "role":
+      case 'role':
         return `${row.hash} feat(${row.branch}): ${row.title} · ${row.company}`;
-      case "tag":
+      case 'tag':
         return `${row.hash} (tag: ${row.tag}) ${row.title}`;
-      case "project":
+      case 'project':
         return `${row.hash} feat(${row.branch}): ${row.name}`;
     }
   });
@@ -85,7 +89,7 @@ export function buildTerminalData(lang: Locale) {
     projects,
     files,
     gitLog,
-    branches: ["main", ...Object.values(companies).map((c) => c.branch)],
+    branches: ['main', ...Object.values(companies).map((c) => c.branch)],
     social: socialLinks.map(({ id, label, url }) => ({ id, label, url })),
     techs: buildSkills(lang).flatMap((g) => g.items.map((i) => ({ id: i.id, label: i.label }))),
   };

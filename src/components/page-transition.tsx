@@ -1,9 +1,9 @@
-import { ViewTransition, type ReactNode } from "react";
+import { ViewTransition, type ReactNode } from 'react';
 
 const directional = {
-  "nav-forward": "nav-forward",
-  "nav-back": "nav-back",
-  default: "none",
+  'nav-forward': 'nav-forward',
+  'nav-back': 'nav-back',
+  default: 'none',
 };
 
 /**

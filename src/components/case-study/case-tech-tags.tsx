@@ -1,9 +1,9 @@
-"use client";
+'use client';
 
-import { useCareerNav } from "@/components/career/use-career-nav";
-import type { TechId } from "@/content/tech";
-import type { Locale } from "@/i18n/config";
-import { getDictionary } from "@/i18n/dictionaries";
+import { useCareerNav } from '@/components/career/use-career-nav';
+import type { TechId } from '@/content/tech';
+import type { Locale } from '@/i18n/config';
+import { getDictionary } from '@/i18n/dictionaries';
 
 type Props = { lang: Locale; items: { id: TechId; label: string }[] };
 
@@ -19,7 +19,7 @@ export function CaseTechTags({ lang, items }: Props) {
           <button
             type="button"
             title={t.filterHint(item.label)}
-            onClick={() => showTech(item.id, { view: "projects" })}
+            onClick={() => showTech(item.id, { view: 'projects' })}
             className="rounded-md border border-rule bg-paper px-2 py-0.5 font-mono text-[0.7rem] text-muted transition-colors hover:border-ink hover:text-ink"
           >
             {item.label}

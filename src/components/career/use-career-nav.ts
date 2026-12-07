@@ -1,12 +1,12 @@
-"use client";
+'use client';
 
-import { usePathname, useRouter } from "next/navigation";
-import { useCallback } from "react";
-import type { TechId } from "@/content/tech";
-import type { Locale } from "@/i18n/config";
-import { useExplorer } from "./explorer-context";
+import { usePathname, useRouter } from 'next/navigation';
+import { useCallback } from 'react';
+import type { TechId } from '@/content/tech';
+import type { Locale } from '@/i18n/config';
+import { useExplorer } from './explorer-context';
 
-export type Section = "historial" | "stack" | "contacto";
+export type Section = 'historial' | 'stack' | 'contacto';
 
 /** Navegación hacia secciones de la portada desde cualquier página. */
 export function useCareerNav(lang: Locale) {
@@ -19,26 +19,26 @@ export function useCareerNav(lang: Locale) {
     (section?: Section) => {
       if (pathname === home) {
         if (section) {
-          document.getElementById(section)?.scrollIntoView({ block: "start" });
-          history.replaceState(null, "", `#${section}`);
+          document.getElementById(section)?.scrollIntoView({ block: 'start' });
+          history.replaceState(null, '', `#${section}`);
         } else {
           window.scrollTo({ top: 0 });
         }
         return;
       }
-      router.push(section ? `${home}#${section}` : home, { transitionTypes: ["nav-back"] });
+      router.push(section ? `${home}#${section}` : home, { transitionTypes: ['nav-back'] });
     },
-    [pathname, home, router],
+    [pathname, home, router]
   );
 
   /** Filtra el historial por una tecnología y lo lleva a la vista de proyectos si viene de un caso. */
   const showTech = useCallback(
-    (id: TechId, options?: { view?: "companies" | "projects" }) => {
+    (id: TechId, options?: { view?: 'companies' | 'projects' }) => {
       selectTech(id);
       if (options?.view) setView(options.view);
-      goTo("historial");
+      goTo('historial');
     },
-    [selectTech, setView, goTo],
+    [selectTech, setView, goTo]
   );
 
   return { goTo, showTech };

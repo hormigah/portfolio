@@ -1,8 +1,8 @@
-import { Ant } from "@/components/ant";
-import { profile } from "@/content/profile";
-import { pick, type Locale } from "@/i18n/config";
-import { getDictionary } from "@/i18n/dictionaries";
-import { careerFacts } from "@/lib/career";
+import { Ant } from '@/components/ant';
+import { profile } from '@/content/profile';
+import { pick, type Locale } from '@/i18n/config';
+import { getDictionary } from '@/i18n/dictionaries';
+import { careerFacts } from '@/lib/career';
 
 const TRAIL_ANTS = 7;
 const TRAIL_SECONDS = 26;
@@ -15,7 +15,9 @@ export function Hero({ lang }: { lang: Locale }) {
     <section className="dot-grid border-b border-rule">
       <div className="mx-auto max-w-6xl px-5 pt-20 pb-16 sm:px-8 sm:pt-28">
         <p className="font-mono text-xs text-muted sm:text-sm">
-          <span aria-hidden className="text-accent">$ </span>
+          <span aria-hidden className="text-accent">
+            ${' '}
+          </span>
           {t.hero.command}
         </p>
 
@@ -62,8 +64,8 @@ export function Hero({ lang }: { lang: Locale }) {
               className="ant-walker absolute bottom-1 left-full h-6 w-[18px] text-ink"
               style={
                 {
-                  "--duration": `${TRAIL_SECONDS}s`,
-                  "--delay": `${-(i * TRAIL_SECONDS) / TRAIL_ANTS}s`,
+                  '--duration': `${TRAIL_SECONDS}s`,
+                  '--delay': `${-(i * TRAIL_SECONDS) / TRAIL_ANTS}s`,
                 } as React.CSSProperties
               }
             >

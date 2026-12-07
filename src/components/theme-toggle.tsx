@@ -1,7 +1,7 @@
-"use client";
+'use client';
 
-import { useLayoutEffect } from "react";
-import { applyStoredTheme, toggleTheme } from "@/lib/theme-client";
+import { useLayoutEffect } from 'react';
+import { applyStoredTheme, toggleTheme } from '@/lib/theme-client';
 
 export function ThemeToggle({ label }: { label: string }) {
   // En desarrollo, Strict Mode limpia los atributos de <html> al remontar.

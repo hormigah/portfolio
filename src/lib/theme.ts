@@ -1,4 +1,4 @@
-export const THEME_STORAGE_KEY = "theme";
+export const THEME_STORAGE_KEY = 'theme';
 
 /**
  * Corre antes del primer pintado para evitar el parpadeo del tema.
