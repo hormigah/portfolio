@@ -27,7 +27,7 @@ Las reglas de este archivo valen para cualquier agente (Codex lo lee directament
 - `pnpm dev`: servidor de desarrollo.
 - `pnpm lint`, `pnpm format:check` (si falla, `pnpm format`; ESLint no revisa el formato), `pnpm type-check`, `pnpm build`: lo mismo que corre CI (`.github/workflows/ci.yml`). Un cambio no está listo si alguno falla.
 - `pnpm react-doctor --scope changed`: revisa los componentes cambiados (rendimiento, errores, accesibilidad). Solo avisa; sus hallazgos son hipótesis que se confirman leyendo el código.
-- Tras agregar o mover rutas, `pnpm exec next typegen` regenera los tipos globales `PageProps`, `LayoutProps` y `RouteContext`.
+- Los tipos globales `PageProps`, `LayoutProps` y `RouteContext` los genera `next typegen` en `.next/types`: `pnpm type-check` lo corre antes de `tsc`. Tras agregar o mover rutas, el editor los ve con `pnpm exec next typegen`.
 - Gestor: pnpm (versión en `packageManager`). Node: `engines.node` de `package.json`, que leen Vercel y CI; `.nvmrc` la repite y `@types/node` va en la misma mayor. Si cambia, se cambian los tres.
 
 ## Cómo está armado
