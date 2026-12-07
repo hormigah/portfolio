@@ -61,7 +61,6 @@ export function CommandPalette({ lang, email, projects, techs }: Props) {
       { id: "home", group: "navigate", label: p.home, run: () => goTo() },
       { id: "history", group: "navigate", label: t.nav.history, keywords: "timeline git", run: () => goTo("historial") },
       { id: "stack", group: "navigate", label: t.nav.stack, keywords: "skills", run: () => goTo("stack") },
-      { id: "ask", group: "navigate", label: t.ask.title, keywords: "ai ia chat claude preguntar ask", run: () => goTo("pregunta") },
       { id: "contact", group: "navigate", label: t.nav.contact, keywords: "email", run: () => goTo("contacto") },
       ...projects.map(
         (project): Command => ({
@@ -114,7 +113,7 @@ export function CommandPalette({ lang, email, projects, techs }: Props) {
       },
       { id: "email", group: "actions", label: p.writeEmail, keywords: email, run: () => void (location.href = `mailto:${email}`) },
     ],
-    [p, t.nav, t.ask.title, t.terminal.open, projects, techs, lang, other, pathname, email, copied, goTo, showTech, router],
+    [p, t.nav, t.terminal.open, projects, techs, lang, other, pathname, email, copied, goTo, showTech, router],
   );
 
   const results = useMemo(() => {

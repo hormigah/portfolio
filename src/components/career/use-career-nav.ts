@@ -6,7 +6,7 @@ import type { TechId } from "@/content/tech";
 import type { Locale } from "@/i18n/config";
 import { useExplorer } from "./explorer-context";
 
-export type Section = "historial" | "stack" | "pregunta" | "contacto";
+export type Section = "historial" | "stack" | "contacto";
 
 /** Navegación hacia secciones de la portada desde cualquier página. */
 export function useCareerNav(lang: Locale) {

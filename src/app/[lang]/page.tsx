@@ -1,7 +1,6 @@
 import { notFound } from "next/navigation";
 import { Stack } from "@/components/career/stack";
 import { Timeline } from "@/components/career/timeline";
-import { AskCv } from "@/components/ask-cv";
 import { Contact } from "@/components/contact";
 import { Hero } from "@/components/hero";
 import { PageTransition } from "@/components/page-transition";
@@ -39,17 +38,6 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8">
             <SectionHeading id="stack-titulo" title={t.stack.title} intro={t.stack.intro} />
             <Stack lang={lang} groups={skills} range={range} evolution={buildStackEvolution(lang)} />
-          </div>
-        </section>
-
-        <section id="pregunta" aria-labelledby="pregunta-titulo" className="border-t border-rule">
-          <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8">
-            <p className="mb-4 font-mono text-xs text-muted sm:text-sm">
-              <span aria-hidden className="text-accent">$ </span>
-              {t.ask.command}
-            </p>
-            <SectionHeading id="pregunta-titulo" title={t.ask.title} intro={t.ask.intro} />
-            <AskCv lang={lang} email={profile.email} />
           </div>
         </section>
 
