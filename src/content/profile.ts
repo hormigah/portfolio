@@ -11,11 +11,16 @@ export const profile = {
   location: "Bogotá, Colombia",
   timezone: "GMT-5",
   email: "hormigah@gmail.com",
-  /** Completar cuando estén listos; los enlaces vacíos no se muestran. */
   links: {
-    linkedin: "",
-    github: "",
+    linkedin: "https://www.linkedin.com/in/hormigah/",
+    github: "https://github.com/hormigah",
   },
   /** Año de referencia para calcular "años de experiencia". */
   asOfYear: 2026,
 } as const;
+
+/** Redes en el orden en que se muestran, con la URL corta para texto impreso. */
+export const socialLinks = [
+  { id: "linkedin", label: "LinkedIn", url: profile.links.linkedin },
+  { id: "github", label: "GitHub", url: profile.links.github },
+].map((link) => ({ ...link, display: link.url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "") }));

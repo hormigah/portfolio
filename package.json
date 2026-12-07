@@ -9,7 +9,6 @@
     "lint": "eslint"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.17.0",
     "@react-pdf/renderer": "^4.9.2",
     "next": "16.5.0",
     "react": "19.3.1",

@@ -1,5 +1,5 @@
 import { Document, Font, Link, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
-import { profile } from "@/content/profile";
+import { profile, socialLinks } from "@/content/profile";
 import { pick, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { buildCv, careerFacts } from "@/lib/career";
@@ -106,8 +106,12 @@ export function CvDocument({ lang }: { lang: Locale }) {
             {profile.email}
           </Link>
           <Text>{profile.location}</Text>
-          {profile.links.linkedin ? <Link src={profile.links.linkedin}>LinkedIn</Link> : null}
-          {profile.links.github ? <Link src={profile.links.github}>GitHub</Link> : null}
+          {/* La URL visible, para que también sirva en papel. */}
+          {socialLinks.map((link) => (
+            <Link key={link.id} src={link.url} style={{ color: MUTED, textDecoration: "none" }}>
+              {link.display}
+            </Link>
+          ))}
         </View>
         <Text style={s.lead}>{t.hero.lead}</Text>
         <Text style={s.facts}>{facts.join("  ·  ")}</Text>

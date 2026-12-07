@@ -1,5 +1,5 @@
 import { companies } from "@/content/experience";
-import { profile } from "@/content/profile";
+import { profile, socialLinks } from "@/content/profile";
 import { tech as techCatalog } from "@/content/tech";
 import { pick, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
@@ -49,7 +49,13 @@ export function buildTerminalData(lang: Locale) {
     `  ${group.items.map((item) => `${item.label} (${t.stack.since(item.since)})`).join(", ")}`,
   ]);
 
-  files["contact.txt"] = [profile.email, t.contact.location, "", `→ sudo hire-me`];
+  files["contact.txt"] = [
+    profile.email,
+    ...socialLinks.map((link) => `${link.label.padEnd(9)} ${link.url}`),
+    t.contact.location,
+    "",
+    `→ open linkedin · open github · sudo hire-me`,
+  ];
 
   const gitLog = buildRows("companies", lang).map((row) => {
     switch (row.kind) {
@@ -80,6 +86,7 @@ export function buildTerminalData(lang: Locale) {
     files,
     gitLog,
     branches: ["main", ...Object.values(companies).map((c) => c.branch)],
+    social: socialLinks.map(({ id, label, url }) => ({ id, label, url })),
     techs: buildSkills(lang).flatMap((g) => g.items.map((i) => ({ id: i.id, label: i.label }))),
   };
 }

@@ -7,13 +7,13 @@ import { swapLocale } from "@/components/lang-switch";
 import type { TechId } from "@/content/tech";
 import type { Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
-import { askCv, OPEN_TERMINAL } from "@/lib/events";
+import { OPEN_TERMINAL } from "@/lib/events";
 import type { TerminalData } from "@/lib/terminal";
 import { toggleTheme } from "@/lib/theme-client";
 
 type Line = { id: number; kind: "input" | "out" | "error"; text: string };
 
-const COMMANDS = ["help", "whoami", "ls", "cat", "open", "git", "grep", "ask", "theme", "lang", "clear", "history", "exit", "sudo"];
+const COMMANDS = ["help", "whoami", "ls", "cat", "open", "git", "grep", "theme", "lang", "clear", "history", "exit", "sudo"];
 const DIRS = ["experience/", "projects/"];
 
 /** Quita "~/" y "./" del inicio y normaliza mayúsculas. */
@@ -26,7 +26,7 @@ export function Terminal({ lang, data, email }: { lang: Locale; data: TerminalDa
   const t = getDictionary(lang).terminal;
   const router = useRouter();
   const pathname = usePathname();
-  const { showTech, goTo } = useCareerNav(lang);
+  const { showTech } = useCareerNav(lang);
   const other: Locale = lang === "es" ? "en" : "es";
 
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -39,7 +39,9 @@ export function Terminal({ lang, data, email }: { lang: Locale; data: TerminalDa
   const [cursor, setCursor] = useState<number | null>(null);
 
   const files = Object.keys(data.files);
-  const allPaths = [...DIRS, ...files, "cv.pdf"];
+  const listed = [...DIRS, ...files, "cv.pdf"];
+  // Las redes se abren con `open` y se autocompletan, pero no son archivos de `ls`.
+  const allPaths = [...listed, ...data.social.map((link) => link.id)];
 
   // Abrir con Ctrl+` o desde la paleta / el pie de página.
   useEffect(() => {
@@ -91,7 +93,7 @@ export function Terminal({ lang, data, email }: { lang: Locale; data: TerminalDa
       case "whoami":
         return out(...data.whoami);
       case "ls": {
-        if (!path) return out(allPaths.filter((p) => !p.includes("/") || p.endsWith("/")).join("   "));
+        if (!path) return out(listed.filter((p) => !p.includes("/") || p.endsWith("/")).join("   "));
         if (path.startsWith("experience")) return out(...data.experience.map((f) => `${f.name.padEnd(26)} ${f.title}`));
         if (path.startsWith("projects")) return out(...data.projects.map((f) => `${f.name.padEnd(26)} ${f.title}`));
         return [err(t.noFile("ls", arg))];
@@ -111,6 +113,11 @@ export function Terminal({ lang, data, email }: { lang: Locale; data: TerminalDa
           link.download = `Wilder-Villarraga-CV-${lang}.pdf`;
           link.click();
           return out(t.opening("cv.pdf"));
+        }
+        const social = data.social.find((link) => link.id === path);
+        if (social) {
+          window.open(social.url, "_blank", "noopener,noreferrer");
+          return out(t.opening(social.label));
         }
         const id = path.replace(/^projects\//, "").replace(/\.md$/, "");
         const project = data.projects.find((p) => p.id === id || p.title.toLowerCase() === id);
@@ -136,15 +143,6 @@ export function Terminal({ lang, data, email }: { lang: Locale; data: TerminalDa
         }, 350);
         return out(t.grepOk(match.label));
       }
-      case "ask":
-        if (!arg) return [err(t.missingArg("ask <pregunta>"))];
-        setTimeout(() => {
-          setOpen(false);
-          goTo("pregunta");
-          // Espera a que la sección exista (puede venir de otra página).
-          setTimeout(() => askCv(arg), pathname === `/${lang}` ? 0 : 900);
-        }, 350);
-        return out(t.askSent);
       case "theme":
         toggleTheme();
         return out(t.themeDone);
