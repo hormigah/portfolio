@@ -5,6 +5,8 @@ import { laneColor } from '@/components/career/graph-geometry';
 import { ProjectName } from '@/components/career/project-name';
 import { Architecture } from '@/components/case-study/architecture';
 import { CaseTechTags } from '@/components/case-study/case-tech-tags';
+import { Gallery } from '@/components/case-study/gallery';
+import { SystemMap } from '@/components/case-study/system-map';
 import { PageTransition } from '@/components/page-transition';
 import { tech } from '@/content/tech';
 import { hasLocale, locales, type Locale } from '@/i18n/config';
@@ -73,11 +75,30 @@ export default async function ProjectPage({ params }: PageProps<'/[lang]/project
             )}
           </header>
 
+          {data.gallery && (
+            <div className="mt-16">
+              <Section title={t.gallery.title}>
+                <Gallery lang={lang} items={data.gallery} />
+              </Section>
+            </div>
+          )}
+
           <div className="mt-16 grid gap-14 lg:grid-cols-[minmax(0,1fr)_17rem]">
             <div className="space-y-14">
               {data.challenge && (
                 <Section title={t.challenge}>
                   <p className="max-w-prose text-lg leading-relaxed">{data.challenge}</p>
+                </Section>
+              )}
+
+              {data.system && (
+                <Section title={t.architecture}>
+                  <SystemMap
+                    core={data.system.core}
+                    parts={data.system.parts}
+                    lane={data.lane}
+                    label={t.systemLabel(data.name)}
+                  />
                 </Section>
               )}
 
@@ -117,6 +138,7 @@ export default async function ProjectPage({ params }: PageProps<'/[lang]/project
                   </span>
                 </Fact>
                 <Fact term={t.role}>{data.roleTitle}</Fact>
+                {data.projectRole && <Fact term={t.projectRole}>{data.projectRole}</Fact>}
                 <Fact term={t.period}>
                   {data.period}
                   <span className="block font-mono text-xs text-muted">{data.duration}</span>

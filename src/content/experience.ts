@@ -21,16 +21,57 @@ export type ArchitectureStep = {
   via?: Localized;
 };
 
+/** Una pieza de un sistema con varias aplicaciones. */
+export type SystemPart = { label: Localized; note: Localized };
+
+/**
+ * Vista de alto nivel de un sistema: un núcleo y las piezas que lo componen.
+ * Se nombran por su función, nunca por la tecnología o el proveedor que hay
+ * detrás, para no exponer la infraestructura del cliente.
+ */
+export type SystemMap = { core: SystemPart; parts: SystemPart[] };
+
+/**
+ * Imagen o video de la galería. Los archivos van en `public/projects/<id>/`,
+ * ya optimizados (WebP; el video en WebM con póster): se sirven tal cual.
+ */
+export type Media =
+  | {
+      kind: 'image';
+      src: string;
+      /** Versión reducida para la cuadrícula; si falta, se usa `src`. */
+      thumb?: string;
+      width: number;
+      height: number;
+      alt: Localized;
+      caption: Localized;
+    }
+  | {
+      kind: 'video';
+      src: string;
+      poster: string;
+      width: number;
+      height: number;
+      alt: Localized;
+      caption: Localized;
+    };
+
 /**
  * Caso de estudio. Todos los campos son opcionales: las secciones sin datos
  * no se muestran. Completa `challenge` y `results` con lo que puedas contar
  * (cifras de tráfico, tiempos de carga, tamaño del equipo…).
  */
 export type CaseStudy = {
+  /** Rol dentro del proyecto, si dice más que el cargo del puesto. */
+  role?: Localized;
   challenge?: Localized;
+  /** Flujo lineal entre piezas. Para sistemas con varias aplicaciones, `system`. */
   architecture?: ArchitectureStep[];
+  system?: SystemMap;
   contributions?: Localized<string[]>;
   results?: Localized<string[]>;
+  /** La primera imagen es la portada del proyecto en el inicio. */
+  gallery?: Media[];
 };
 
 export type Project = {
@@ -117,7 +158,205 @@ export const roles: Role[] = [
       'jira',
       'git',
     ],
-    projects: [],
+    projects: [
+      {
+        id: 'cambio',
+        name: 'Cambio',
+        url: 'https://cambiocolombia.com/',
+        summary: {
+          es: 'Nueva plataforma del medio digital Cambio: sitio de noticias, cuentas de usuario, suscripciones con muro de pago, gestión de contenido, CRM y newsletters, migrada desde Django.',
+          en: 'New platform for the digital news outlet Cambio: news site, user accounts, paywalled subscriptions, content management, CRM and newsletters, migrated from Django.',
+        },
+        tech: ['nextjs', 'react', 'typescript', 'tailwind', 'nodejs', 'strapi', 'graphql', 'aws'],
+        caseStudy: {
+          role: {
+            es: 'Líder técnico: arquitectura y desarrollo',
+            en: 'Technical lead: architecture and development',
+          },
+          challenge: {
+            es: 'Reemplazar la plataforma en Django de un medio de noticias por una arquitectura nueva, conservando su archivo de contenido, y sumar en el camino cuentas de usuario, suscripciones de pago, CRM y newsletters.',
+            en: "Replace a news outlet's Django platform with a new architecture while keeping its content archive, adding user accounts, paid subscriptions, CRM and newsletters along the way.",
+          },
+          system: {
+            core: {
+              label: { es: 'Sitio público', en: 'Public site' },
+              note: {
+                es: 'Portada, secciones, artículos y búsqueda',
+                en: 'Home page, sections, articles and search',
+              },
+            },
+            parts: [
+              {
+                label: { es: 'Gestión de contenido', en: 'Content management' },
+                note: {
+                  es: 'La redacción publica y organiza las notas',
+                  en: 'The newsroom publishes and organizes stories',
+                },
+              },
+              {
+                label: { es: 'Cuentas de usuario', en: 'User accounts' },
+                note: {
+                  es: 'Registro, inicio de sesión y perfil del lector',
+                  en: 'Sign-up, sign-in and reader profile',
+                },
+              },
+              {
+                label: { es: 'Muro de pago', en: 'Paywall' },
+                note: {
+                  es: 'Planes, suscripciones y acceso al contenido exclusivo',
+                  en: 'Plans, subscriptions and access to exclusive content',
+                },
+              },
+              {
+                label: { es: 'CRM', en: 'CRM' },
+                note: {
+                  es: 'Relación con lectores y suscriptores',
+                  en: 'Relationship with readers and subscribers',
+                },
+              },
+              {
+                label: { es: 'Newsletters', en: 'Newsletters' },
+                note: {
+                  es: 'Boletines por correo para los lectores',
+                  en: 'Email newsletters for readers',
+                },
+              },
+            ],
+          },
+          contributions: {
+            es: [
+              'Diseñé la arquitectura propuesta para la nueva plataforma y participé en las decisiones de arquitectura con el equipo.',
+              'Lideré el equipo de desarrollo durante la migración desde Django.',
+              'Participé en el desarrollo de cada aplicación: el sitio público, el sistema de usuarios, el CMS, la integración con el CRM, los newsletters y el muro de pago.',
+            ],
+            en: [
+              'Designed the proposed architecture for the new platform and took part in architecture decisions with the team.',
+              'Led the development team through the migration from Django.',
+              'Took part in building every application: the public site, the user system, the CMS, the CRM integration, the newsletters and the paywall.',
+            ],
+          },
+          gallery: [
+            {
+              kind: 'image',
+              src: '/projects/cambio/portada.webp',
+              thumb: '/projects/cambio/portada-sm.webp',
+              width: 1600,
+              height: 1000,
+              alt: {
+                es: 'Portada de Cambio en escritorio: menú de secciones, carrusel «Al día» y la nota principal.',
+                en: 'Cambio home page on desktop: section menu, the “Al día” carousel and the lead story.',
+              },
+              caption: { es: 'Portada', en: 'Home page' },
+            },
+            {
+              kind: 'video',
+              src: '/projects/cambio/recorrido.webm',
+              poster: '/projects/cambio/recorrido-poster.webp',
+              width: 1280,
+              height: 800,
+              alt: {
+                es: 'Recorrido por el sitio: la portada, un artículo y los planes de suscripción.',
+                en: 'A walk through the site: the home page, an article and the subscription plans.',
+              },
+              caption: { es: 'Recorrido por el sitio', en: 'Site walkthrough' },
+            },
+            {
+              kind: 'image',
+              src: '/projects/cambio/seccion.webp',
+              thumb: '/projects/cambio/seccion-sm.webp',
+              width: 1600,
+              height: 1000,
+              alt: {
+                es: 'Página de la sección Cultura, con su nota destacada y una invitación a registrarse.',
+                en: 'The Culture section page, with its featured story and an invitation to sign up.',
+              },
+              caption: { es: 'Sección', en: 'Section' },
+            },
+            {
+              kind: 'image',
+              src: '/projects/cambio/articulo.webp',
+              thumb: '/projects/cambio/articulo-sm.webp',
+              width: 1600,
+              height: 1000,
+              alt: {
+                es: 'Encabezado de un artículo con la imagen a todo el ancho y el título sobre ella.',
+                en: 'An article header with a full-width image and the headline over it.',
+              },
+              caption: { es: 'Artículo', en: 'Article' },
+            },
+            {
+              kind: 'image',
+              src: '/projects/cambio/lectura.webp',
+              thumb: '/projects/cambio/lectura-sm.webp',
+              width: 1600,
+              height: 1000,
+              alt: {
+                es: 'Cuerpo de un artículo con el aviso de que se pueden leer tres artículos gratis al registrarse.',
+                en: 'An article body with a note that readers get three free articles after signing up.',
+              },
+              caption: { es: 'Lectura y registro', en: 'Reading and sign-up' },
+            },
+            {
+              kind: 'image',
+              src: '/projects/cambio/suscripcion.webp',
+              thumb: '/projects/cambio/suscripcion-sm.webp',
+              width: 1600,
+              height: 1000,
+              alt: {
+                es: 'Página de suscripción con los planes mensual, anual y de 24 meses.',
+                en: 'Subscription page with the monthly, yearly and 24-month plans.',
+              },
+              caption: { es: 'Muro de pago: planes', en: 'Paywall: plans' },
+            },
+            {
+              kind: 'image',
+              src: '/projects/cambio/registro.webp',
+              thumb: '/projects/cambio/registro-sm.webp',
+              width: 1600,
+              height: 1000,
+              alt: {
+                es: 'Formulario de registro gratuito de lectores.',
+                en: 'Free reader sign-up form.',
+              },
+              caption: { es: 'Registro de usuarios', en: 'User sign-up' },
+            },
+            {
+              kind: 'image',
+              src: '/projects/cambio/movil-portada.webp',
+              width: 780,
+              height: 1688,
+              alt: {
+                es: 'Portada de Cambio en un teléfono.',
+                en: 'Cambio home page on a phone.',
+              },
+              caption: { es: 'Portada en móvil', en: 'Home page on mobile' },
+            },
+            {
+              kind: 'image',
+              src: '/projects/cambio/movil-articulo.webp',
+              width: 780,
+              height: 1688,
+              alt: {
+                es: 'Un artículo de Cambio en un teléfono.',
+                en: 'A Cambio article on a phone.',
+              },
+              caption: { es: 'Artículo en móvil', en: 'Article on mobile' },
+            },
+            {
+              kind: 'image',
+              src: '/projects/cambio/movil-suscripcion.webp',
+              width: 780,
+              height: 1688,
+              alt: {
+                es: 'Planes de suscripción en un teléfono.',
+                en: 'Subscription plans on a phone.',
+              },
+              caption: { es: 'Planes en móvil', en: 'Plans on mobile' },
+            },
+          ],
+        },
+      },
+    ],
   },
   {
     id: 'globant-dev',

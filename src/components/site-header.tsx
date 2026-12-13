@@ -52,6 +52,11 @@ export function SiteHeader({ lang }: { lang: Locale }) {
             </Link>
           </li>
           <li>
+            <Link href={`/${lang}#proyectos`} className="transition-colors hover:text-ink">
+              {t.nav.projects}
+            </Link>
+          </li>
+          <li>
             <Link href={`/${lang}#stack`} className="transition-colors hover:text-ink">
               {t.nav.stack}
             </Link>
