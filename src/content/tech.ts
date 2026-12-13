@@ -22,8 +22,11 @@ export const tech = {
   tailwind: { label: 'Tailwind', category: 'frontend' },
   mui: { label: 'MUI', category: 'frontend' },
   jest: { label: 'Jest + RTL', category: 'frontend' },
+  typescript: { label: 'TypeScript', category: 'frontend' },
 
   nestjs: { label: 'NestJS', category: 'backend' },
+  nodejs: { label: 'Node.js', category: 'backend' },
+  graphql: { label: 'GraphQL', category: 'backend' },
   php: { label: 'PHP', category: 'backend', level: 'advanced' },
   sql: { label: 'SQL', category: 'backend', level: 'advanced' },
   restapi: { label: 'REST APIs', category: 'backend' },
@@ -32,6 +35,7 @@ export const tech = {
   twig: { label: 'Twig', category: 'cms', level: 'advanced' },
   wordpress: { label: 'WordPress', category: 'cms', level: 'intermediate' },
   timber: { label: 'Timber', category: 'cms' },
+  strapi: { label: 'Strapi', category: 'cms' },
   akamai: { label: 'Akamai', category: 'cms' },
 
   docker: { label: 'Docker', category: 'tooling', level: 'intermediate' },

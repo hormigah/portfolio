@@ -271,3 +271,8 @@ body {
     animation-delay: 0s !important;
   }
 }
+
+/* Con el visor de la galería abierto, la página de atrás no se desplaza. */
+html:has(dialog[open]) {
+  overflow: hidden;
+}

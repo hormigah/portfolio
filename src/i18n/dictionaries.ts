@@ -8,6 +8,7 @@ const es = {
   },
   nav: {
     history: 'Historial',
+    projects: 'Proyectos',
     stack: 'Stack',
     contact: 'Contacto',
     switchLang: 'English',
@@ -41,6 +42,11 @@ const es = {
     filterBy: (tech: string) => `Filtrar el historial por ${tech}`,
     visit: 'Visitar sitio',
   },
+  projects: {
+    title: 'Proyectos',
+    intro:
+      'Lo que construí y el rol que tuve en cada uno. Entra a un proyecto para ver su arquitectura, lo que hice y cómo se ve.',
+  },
   stack: {
     title: 'Stack',
     intro:
@@ -71,6 +77,7 @@ const es = {
     back: 'Volver al historial',
     visit: 'Visitar sitio',
     role: 'Rol',
+    projectRole: 'En el proyecto',
     company: 'Empresa',
     period: 'Periodo',
     stack: 'Stack',
@@ -79,6 +86,16 @@ const es = {
     contributions: 'Qué hice',
     inRole: (title: string, company: string) => `En este rol: ${title} en ${company}`,
     results: 'Resultados',
+    systemLabel: (name: string) => `Piezas que componen ${name}`,
+    gallery: {
+      title: 'Galería',
+      open: (caption: string) => `Ampliar imagen: ${caption}`,
+      viewer: 'Visor de imágenes',
+      close: 'Cerrar',
+      prev: 'Imagen anterior',
+      next: 'Imagen siguiente',
+      count: (n: number, total: number) => `${n} de ${total}`,
+    },
     newer: 'Más reciente',
     older: 'Más antiguo',
     viewCase: 'Ver caso',
@@ -179,6 +196,7 @@ const en: Dictionary = {
   },
   nav: {
     history: 'History',
+    projects: 'Projects',
     stack: 'Stack',
     contact: 'Contact',
     switchLang: 'Español',
@@ -212,6 +230,11 @@ const en: Dictionary = {
     filterBy: (tech) => `Filter the history by ${tech}`,
     visit: 'Visit site',
   },
+  projects: {
+    title: 'Projects',
+    intro:
+      'What I built and the role I had in each. Open a project to see its architecture, what I did and how it looks.',
+  },
   stack: {
     title: 'Stack',
     intro:
@@ -241,6 +264,7 @@ const en: Dictionary = {
     back: 'Back to history',
     visit: 'Visit site',
     role: 'Role',
+    projectRole: 'On the project',
     company: 'Company',
     period: 'Period',
     stack: 'Stack',
@@ -249,6 +273,16 @@ const en: Dictionary = {
     contributions: 'What I did',
     inRole: (title, company) => `In this role: ${title} at ${company}`,
     results: 'Results',
+    systemLabel: (name) => `Pieces that make up ${name}`,
+    gallery: {
+      title: 'Gallery',
+      open: (caption) => `Enlarge image: ${caption}`,
+      viewer: 'Image viewer',
+      close: 'Close',
+      prev: 'Previous image',
+      next: 'Next image',
+      count: (n, total) => `${n} of ${total}`,
+    },
     newer: 'Newer',
     older: 'Older',
     viewCase: 'View case',

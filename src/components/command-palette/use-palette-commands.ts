@@ -44,6 +44,13 @@ export function usePaletteCommands(lang: Locale, { email, projects, techs }: Pal
         run: () => goTo('historial'),
       },
       {
+        id: 'projects',
+        group: 'navigate',
+        label: t.nav.projects,
+        keywords: 'portfolio casos cases',
+        run: () => goTo('proyectos'),
+      },
+      {
         id: 'stack',
         group: 'navigate',
         label: t.nav.stack,

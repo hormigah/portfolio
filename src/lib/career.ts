@@ -1,4 +1,12 @@
-import { companies, milestones, roles, type Role, type YearMonth } from '@/content/experience';
+import {
+  companies,
+  milestones,
+  roles,
+  type Media,
+  type Role,
+  type SystemPart,
+  type YearMonth,
+} from '@/content/experience';
 import { profile } from '@/content/profile';
 import {
   tech,
@@ -397,6 +405,25 @@ export function projectIndex() {
   );
 }
 
+export type SystemPartData = { label: string; note: string };
+
+/** Un elemento de la galería con sus textos ya traducidos (imagen o video). */
+type Translated<M> = M extends Media
+  ? Omit<M, 'alt' | 'caption'> & { alt: string; caption: string }
+  : never;
+export type MediaData = Translated<Media>;
+
+const localizePart = (part: SystemPart, lang: Locale): SystemPartData => ({
+  label: pick(part.label, lang),
+  note: pick(part.note, lang),
+});
+
+const localizeMedia = (media: Media, lang: Locale): MediaData => ({
+  ...media,
+  alt: pick(media.alt, lang),
+  caption: pick(media.caption, lang),
+});
+
 export type CaseStudyData = {
   id: string;
   name: string;
@@ -413,8 +440,12 @@ export type CaseStudyData = {
   tech: TechId[];
   challenge?: string;
   architecture?: { label: string; note: string; via?: string }[];
+  /** Rol dentro del proyecto, si el caso lo detalla. */
+  projectRole?: string;
+  system?: { core: SystemPartData; parts: SystemPartData[] };
   contributions?: string[];
   results?: string[];
+  gallery?: MediaData[];
   prev?: { id: string; name: string };
   next?: { id: string; name: string };
 };
@@ -449,12 +480,63 @@ export function buildCaseStudy(id: string, lang: Locale): CaseStudyData | null {
       note: pick(step.note, lang),
       via: step.via && pick(step.via, lang),
     })),
+    projectRole: cs?.role && pick(cs.role, lang),
+    system: cs?.system && {
+      core: localizePart(cs.system.core, lang),
+      parts: cs.system.parts.map((part) => localizePart(part, lang)),
+    },
     contributions: cs?.contributions && pick(cs.contributions, lang),
     results: cs?.results && pick(cs.results, lang),
+    gallery: cs?.gallery?.map((media) => localizeMedia(media, lang)),
     // "Anterior" = más reciente en el historial; "siguiente" = más antiguo.
     prev: neighbour(index - 1),
     next: neighbour(index + 1),
   };
+}
+
+/* ------------------------------------------------------------------ */
+/* Sección de proyectos del inicio                                      */
+/* ------------------------------------------------------------------ */
+
+export type ProjectCard = {
+  id: string;
+  name: string;
+  summary: string;
+  company: string;
+  lane: number;
+  role: string;
+  year: string;
+  tech: string[];
+  /** Primera imagen de la galería. */
+  cover?: { src: string; width: number; height: number; alt: string };
+};
+
+/** Tecnologías que se muestran en cada tarjeta; el resto queda en el caso. */
+const CARD_TECH = 4;
+
+export function buildProjectCards(lang: Locale): ProjectCard[] {
+  return projectIndex().map(({ project, role, company }) => {
+    const cs = project.caseStudy;
+    const cover = cs?.gallery?.find((media) => media.kind === 'image');
+    const start = parse(role.start).y;
+    const end = parse(role.end).y;
+    return {
+      id: project.id,
+      name: project.name,
+      summary: pick(project.summary, lang),
+      company: company.name,
+      lane: company.lane,
+      role: pick(cs?.role ?? role.title, lang),
+      year: start === end ? String(start) : `${start}–${end}`,
+      tech: project.tech.slice(0, CARD_TECH).map((id) => tech[id].label),
+      cover: cover && {
+        src: cover.src,
+        width: cover.width,
+        height: cover.height,
+        alt: pick(cover.alt, lang),
+      },
+    };
+  });
 }
 
 /* ------------------------------------------------------------------ */
